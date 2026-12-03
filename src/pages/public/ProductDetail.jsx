@@ -502,7 +502,7 @@ export default function ProductDetail() {
               </div>
             </div>
             {barcode && (
-              <p className="mt-4 break-words text-xs text-charcoal/75">
+              <p className="mt-4 break-words text-base text-charcoal/75">
                 <span className="font-semibold">Barcode:</span>{' '}
                 <span className="tabular-nums">{barcode}</span>
               </p>
