@@ -47,7 +47,7 @@ export default function Navbar() {
     if (event.key === 'Escape') setSearchOpen(false)
     if (event.key === 'Enter' && activeSuggestion >= 0) { event.preventDefault(); chooseSuggestion(resultItems[activeSuggestion]); }
   }
-  const links = [['Best Sellers', '/shop?isBestSeller=true'], ['Journal', '/blog'], ['About', '/about'], ['Contact', '/contact']]
+  const links = [['Best Sellers', '/shop?isBestSeller=true'], ['Blogs', '/blog'], ['About', '/about'], ['Contact', '/contact']]
   const navCategories = categories.filter(category => category.isActive !== false).slice(0, 9)
   const navBrands = brands.filter(brand => brand.isActive !== false).slice(0, 9)
   return <>
@@ -83,6 +83,6 @@ export default function Navbar() {
       </div>
       <div className="softy-actions"><Link to="/account" aria-label="Your account"><UserRound size={21}/></Link><Link className="softy-bag" to="/cart" aria-label={`Cart with ${cartCount} items`}><ShoppingBag size={21}/>{cartCount > 0 && <b>{cartCount}</b>}</Link><button className="softy-menu-button" type="button" onClick={() => setMenuOpen(true)} aria-label="Open menu"><Menu size={24}/></button></div>
     </div></header>
-    {menuOpen && <div className="softy-mobile-menu"><button onClick={() => setMenuOpen(false)} aria-label="Close menu"><X/></button><Link to="/shop" onClick={() => setMenuOpen(false)}>Shop all</Link><div className="softy-mobile-category-links">{navCategories.map(category => <Link key={category._id || category.slug} to={`/shop?category=${encodeURIComponent(category.slug || category._id)}`} onClick={() => setMenuOpen(false)}>{category.name}<ArrowRight size={17}/></Link>)}{navBrands.map(brand => <Link key={brand._id || brand.slug} to={`/shop?brand=${encodeURIComponent(brand._id || brand.slug)}`} onClick={() => setMenuOpen(false)}>{brand.name}<ArrowRight size={17}/></Link>)}</div>{links.map(([label, href]) => <Link key={label} to={href} onClick={() => setMenuOpen(false)}>{label}</Link>)}<Link to="/blog" onClick={() => setMenuOpen(false)}>Journal</Link><Link to="/track-order" onClick={() => setMenuOpen(false)}>Track order</Link></div>}
+    {menuOpen && <div className="softy-mobile-menu"><button onClick={() => setMenuOpen(false)} aria-label="Close menu"><X/></button><Link to="/shop" onClick={() => setMenuOpen(false)}>Shop all</Link><div className="softy-mobile-category-links">{navCategories.map(category => <Link key={category._id || category.slug} to={`/shop?category=${encodeURIComponent(category.slug || category._id)}`} onClick={() => setMenuOpen(false)}>{category.name}<ArrowRight size={17}/></Link>)}{navBrands.map(brand => <Link key={brand._id || brand.slug} to={`/shop?brand=${encodeURIComponent(brand._id || brand.slug)}`} onClick={() => setMenuOpen(false)}>{brand.name}<ArrowRight size={17}/></Link>)}</div>{links.map(([label, href]) => <Link key={label} to={href} onClick={() => setMenuOpen(false)}>{label}</Link>)}<Link to="/track-order" onClick={() => setMenuOpen(false)}>Track order</Link></div>}
   </>
 }
