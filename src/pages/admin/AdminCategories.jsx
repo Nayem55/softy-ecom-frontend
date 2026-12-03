@@ -6,10 +6,14 @@ import { LoadingSpinner } from '../../components/common/LoadingSpinner';
 import EmptyState from '../../components/common/EmptyState';
 import ErrorDisplay from '../../components/common/ErrorDisplay';
 import toast from 'react-hot-toast';
+import { ChevronDown, ChevronUp, GripVertical } from 'lucide-react';
 
 const AdminCategories = () => {
   const { user } = useAdminAuth();
   const [categories, setCategories] = useState([]);
+  const [draggedId, setDraggedId] = useState(null);
+  const [dropTarget, setDropTarget] = useState(null);
+  const [reordering, setReordering] = useState(false);
   const [subcategories, setSubcategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -51,6 +55,34 @@ const AdminCategories = () => {
       setCategories(res.data.categories || res.data || []);
     } catch (err) {
       toast.error('Failed to load categories');
+    }
+  };
+
+  const clearDrag = () => {
+    setDraggedId(null);
+    setDropTarget(null);
+  };
+
+  const reorderCategory = async (id, targetId, after) => {
+    clearDrag();
+    if (reordering || id === targetId) return;
+    const category = categories.find(item => item._id === id);
+    const next = categories.filter(item => item._id !== id);
+    const targetIndex = next.findIndex(item => item._id === targetId);
+    if (!category || targetIndex < 0) return;
+    next.splice(targetIndex + Number(after), 0, category);
+    if (next.every((item, index) => item._id === categories[index]._id)) return;
+
+    setReordering(true);
+    try {
+      await adminAPI.put('/admin/categories/reorder', { ids: next.map(item => item._id) });
+      setCategories(next.map((item, index) => ({ ...item, order: index + 1 })));
+      toast.success('Category order saved');
+    } catch (err) {
+      toast.error(err.response?.data?.error || 'Could not save category order');
+      await fetchCategories();
+    } finally {
+      setReordering(false);
     }
   };
 
@@ -239,7 +271,7 @@ const AdminCategories = () => {
           'Categories group your products into broad sections (e.g., Men, Women, Accessories).',
           'Subcategories provide finer organization within a category (e.g., T-Shirts, Dresses under Men/Women).',
           'Use the tabs below to switch between managing categories and subcategories.',
-          'Drag-and-drop ordering coming soon — use the Display Order field to arrange items.',
+          'Drag a category by its handle and drop above or below another row. You can also use the up and down buttons.',
           'Toggle Active/Inactive to show or hide categories from the storefront.',
         ]}
       />
@@ -276,6 +308,7 @@ const AdminCategories = () => {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-gray-100 bg-gray-50">
+                    <th className="w-20 px-2 py-3 text-left font-medium text-gray-500">Move</th>
                     <th className="text-left px-4 py-3 font-medium text-gray-500">Image</th>
                     <th className="text-left px-4 py-3 font-medium text-gray-500">Name</th>
                     <th className="text-left px-4 py-3 font-medium text-gray-500 hidden md:table-cell">Slug</th>
@@ -286,10 +319,50 @@ const AdminCategories = () => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-50">
-                  {categories.map((cat) => {
+                  {categories.map((cat, index) => {
                     const subCount = subcategories.filter((s) => (s.category?._id || s.category) === cat._id).length;
+                    const target = dropTarget?.id === cat._id ? dropTarget : null;
+                    const dropAfter = event => {
+                      const bounds = event.currentTarget.getBoundingClientRect();
+                      return event.clientY >= bounds.top + bounds.height / 2;
+                    };
                     return (
-                      <tr key={cat._id} className="hover:bg-gray-50 transition-colors">
+                      <tr
+                        key={cat._id}
+                        className={`hover:bg-gray-50 ${draggedId === cat._id ? 'opacity-50' : ''} ${target ? 'bg-rose-50' : ''}`}
+                        style={target ? { boxShadow: `inset 0 ${target.after ? '-3px' : '3px'} 0 #be123c` } : undefined}
+                        onDragOver={event => {
+                          if (!draggedId || reordering) return;
+                          event.preventDefault();
+                          event.dataTransfer.dropEffect = 'move';
+                          const after = dropAfter(event);
+                          setDropTarget(current => draggedId === cat._id ? null : current?.id === cat._id && current.after === after ? current : { id: cat._id, after });
+                        }}
+                        onDrop={event => {
+                          if (!draggedId) return;
+                          event.preventDefault();
+                          reorderCategory(draggedId, cat._id, dropAfter(event));
+                        }}
+                      >
+                        <td className="px-2 py-3">
+                          <div className="flex items-center gap-1">
+                            <span
+                              draggable={!reordering}
+                              onDragStart={event => {
+                                event.dataTransfer.setData('text/plain', cat._id);
+                                event.dataTransfer.effectAllowed = 'move';
+                                setDraggedId(cat._id);
+                              }}
+                              onDragEnd={clearDrag}
+                              className="hidden cursor-grab p-1 text-gray-700 sm:inline-flex"
+                              title={`Drag ${cat.name}`}
+                            ><GripVertical size={18} /></span>
+                            <div className="flex flex-col">
+                              <button type="button" aria-label={`Move ${cat.name} up`} disabled={reordering || index === 0} onClick={() => reorderCategory(cat._id, categories[index - 1]._id, false)} className="rounded p-1 text-gray-700 hover:bg-gray-200 disabled:opacity-35"><ChevronUp size={15} /></button>
+                              <button type="button" aria-label={`Move ${cat.name} down`} disabled={reordering || index === categories.length - 1} onClick={() => reorderCategory(cat._id, categories[index + 1]._id, true)} className="rounded p-1 text-gray-700 hover:bg-gray-200 disabled:opacity-35"><ChevronDown size={15} /></button>
+                            </div>
+                          </div>
+                        </td>
                         <td className="px-4 py-3">
                           <div className="w-12 h-12 rounded-lg overflow-hidden border border-gray-200 shrink-0">
                             {renderImage(cat.image || cat.imageUrl, cat.name)}
