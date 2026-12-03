@@ -14,7 +14,7 @@ const money = value => Number(value ?? 0).toFixed(2)
 const invoiceNumber = order => order.orderNumber || order.orderId || String(order._id ?? '').slice(-8).toUpperCase()
 const bangladesh = { timeZone: 'Asia/Dhaka' }
 
-export function createOrderInvoice(order, logo, sourceUrl = '') {
+export function createOrderInvoice(order, logo) {
   const doc = new jsPDF({ unit: 'pt', format: [595.32, 841.92], compress: true, putOnlyUsedFonts: true })
   const pt = value => value * 595.32 / 849
   const text = (value, x, y, { bold = false, size = 14, align = 'left', font = 'helvetica' } = {}) => {
@@ -134,8 +134,6 @@ export function createOrderInvoice(order, logo, sourceUrl = '') {
   const pages = doc.getNumberOfPages()
   for (let page = 1; page <= pages; page++) {
     doc.setPage(page)
-    text(`Invoice - ${number}`, 2, 12, { font: 'times' })
-    if (sourceUrl) text(sourceUrl, 847, 12, { font: 'times', align: 'right' })
     text(`${page} of ${pages}`, 2, 1197, { font: 'times' })
     text(new Date().toLocaleString('en-US', bangladesh), 847, 1197, { font: 'times', align: 'right' })
   }
@@ -146,6 +144,6 @@ export async function downloadOrderInvoice(order) {
   const response = await fetch('/brand/gcl-invoice-logo.png')
   if (!response.ok) throw new Error('Invoice logo could not be loaded')
   const logo = new Uint8Array(await response.arrayBuffer())
-  createOrderInvoice(order, logo, `${window.location.origin}/admin/orders`)
+  createOrderInvoice(order, logo)
     .save(`Invoice-${invoiceNumber(order).replace(/[^a-z0-9_-]/gi, '-')}.pdf`)
 }
