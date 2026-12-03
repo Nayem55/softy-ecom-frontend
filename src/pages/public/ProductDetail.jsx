@@ -212,6 +212,7 @@ export default function ProductDetail() {
   const additionalNote = typeof product.additionalNote === 'string' ? product.additionalNote.trim() : '';
   const editorial = productEditorial[product.slug] || {};
   const shortDescription = product.shortDescription?.trim() || editorial.summary || product.description || 'Thoughtful everyday skincare made for a comfortable, reliable routine.';
+  const barcode = String(product.barcode ?? '').trim();
   const benefits = (Array.isArray(product.benefits) && product.benefits.length
     ? product.benefits
     : editorial.benefits || product.concerns || ['Everyday skincare', 'Thoughtfully formulated', 'Easy to use'])
@@ -379,12 +380,6 @@ export default function ProductDetail() {
 
             <div className="softy-detail-summary">
               <p>{shortDescription}</p>
-              {product.barcode && (
-                <div className="mt-4 border border-charcoal/15 bg-white px-4 py-3 rounded-lg">
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-charcoal/55 mb-1">Barcode</p>
-                  <p className="text-sm font-medium text-charcoal">{product.barcode}</p>
-                </div>
-              )}
               {benefits.length > 0 && (
                 <div className="softy-detail-benefits" aria-label="Product benefits">
                   {benefits.map((benefit) => (
@@ -506,6 +501,12 @@ export default function ProductDetail() {
                 <span className="text-xs font-medium text-charcoal/60">Easy Returns</span>
               </div>
             </div>
+            {barcode && (
+              <p className="mt-4 break-words text-xs text-charcoal/75">
+                <span className="font-semibold">Barcode:</span>{' '}
+                <span className="tabular-nums">{barcode}</span>
+              </p>
+            )}
           </div>
         </div>
         <div className="mt-16">
