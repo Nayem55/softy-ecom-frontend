@@ -6,7 +6,6 @@ import PageHeader from '../../components/common/PageHeader';
 import InstructionBox from '../../components/common/InstructionBox';
 import { LoadingSpinner } from '../../components/common/LoadingSpinner';
 import ErrorDisplay from '../../components/common/ErrorDisplay';
-import { printOrderInvoice } from '../../utils/orderInvoice';
 
 const STATUS_FLOW = ['pending', 'confirmed', 'processing', 'shipped', 'delivered'];
 const ALL_STATUSES = ['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled'];
@@ -117,8 +116,13 @@ const OrderDetail = () => {
     }
   };
 
-  const handlePrintInvoice = () => {
-    if (!printOrderInvoice(order)) toast.error('Please allow pop-ups to print the invoice');
+  const handlePrintInvoice = async () => {
+    try {
+      const { downloadOrderInvoice } = await import('../../utils/orderInvoice');
+      await downloadOrderInvoice(order);
+    } catch {
+      toast.error('Could not download the invoice');
+    }
   };
 
   if (loading) {
@@ -197,7 +201,7 @@ const OrderDetail = () => {
               className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-lg hover:bg-indigo-100 transition-colors"
             >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={1.7} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M6.75 9V2.25h10.5V9M6.75 18.75H5.25A2.25 2.25 0 013 16.5v-5.25A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v5.25a2.25 2.25 0 01-2.25 2.25h-1.5M6.75 14.25h10.5v7.5H6.75v-7.5z" /></svg>
-              Print invoice
+              Download invoice PDF
             </button>
             <button
               onClick={() => setShowDeleteConfirm(true)}

@@ -1,37 +1,151 @@
-const escapeHtml = (value) => String(value ?? '').replace(/[&<>'"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[character]));
-const money = (value) => `BDT ${Number(value || 0).toLocaleString('en-BD')}`;
-const dateTime = (value) => value ? new Date(value).toLocaleString('en-BD', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-';
+import { jsPDF } from 'jspdf'
 
-export function openInvoiceWindow() {
-  // The invoice content is written into this same-origin, blank window. `noopener`
-  // can make Chrome return an unusable window reference, leaving the new tab blank.
-  return window.open('', '_blank', 'width=900,height=900');
+const small = 'Zero One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve Thirteen Fourteen Fifteen Sixteen Seventeen Eighteen Nineteen'.split(' ')
+const tens = 'Zero Ten Twenty Thirty Forty Fifty Sixty Seventy Eighty Ninety'.split(' ')
+
+function words(value) {
+  if (value < 20) return small[value]
+  if (value < 100) return [tens[Math.floor(value / 10)], value % 10 && words(value % 10)].filter(Boolean).join(' ')
+  const [size, name] = [[1e7, 'Crore'], [1e5, 'Lakh'], [1000, 'Thousand'], [100, 'Hundred']].find(([size]) => value >= size)
+  return [words(Math.floor(value / size)), name, value % size && words(value % size)].filter(Boolean).join(' ')
 }
 
-export function printOrderInvoice(order, targetWindow = openInvoiceWindow()) {
-  if (!targetWindow) return false;
-  try {
-  const address = order.shippingAddress || order.address || {};
-  const customerName = order.user?.name || address.name || order.customerName || 'Guest customer';
-  const phone = order.user?.phone || address.phone || order.phone || '-';
-  const email = order.shippingInfo?.email || order.user?.email || order.email || '-';
-  const addressLine = [address.street || address.address, address.city, address.district, address.division, address.zip || address.postalCode].filter(Boolean).join(', ') || '-';
-  const items = order.items || order.orderItems || [];
-  const subtotal = Number(order.subtotal ?? order.itemsTotal ?? items.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.quantity || item.qty || 1), 0));
-  const discount = Number(order.discount || order.couponDiscount || 0);
-  const delivery = Number(order.deliveryCharge || order.shippingCost || 0);
-  const total = Number(order.total ?? order.totalAmount ?? subtotal - discount + delivery);
-  const invoiceNumber = order.orderNumber || order.orderId || order._id?.slice(-8)?.toUpperCase() || 'DRAFT';
-  const rows = items.map((item, index) => {
-    const quantity = Number(item.quantity || item.qty || 1); const price = Number(item.price || item.product?.price || 0);
-    return `<tr><td>${index + 1}</td><td><strong>${escapeHtml(item.name || item.product?.name || 'Product')}</strong>${item.color ? `<small>Color: ${escapeHtml(item.color)}</small>` : ''}</td><td class="number">${quantity}</td><td class="number">${money(price)}</td><td class="number"><strong>${money(price * quantity)}</strong></td></tr>`;
-  }).join('') || '<tr><td colspan="5" class="empty">No item details available.</td></tr>';
-  targetWindow.document.open();
-  targetWindow.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Invoice ${escapeHtml(invoiceNumber)}</title><style>@page{size:A4;margin:14mm}*{box-sizing:border-box}body{margin:0;color:#172033;font:13px/1.45 Arial,sans-serif}.invoice{max-width:180mm;margin:auto}.top{display:flex;justify-content:space-between;gap:24px;border-bottom:3px solid #9f1239;padding-bottom:18px}.brand{font-size:27px;font-weight:800;letter-spacing:-.5px;color:#881337}.brand small{display:block;color:#64748b;font-size:11px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase}.title{text-align:right}.title h1{margin:0;color:#172033;font-size:30px;letter-spacing:2px}.title p{margin:5px 0 0;color:#64748b}.details{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin:25px 0}.details h2{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#881337;margin:0 0 7px}.details p{margin:2px 0;color:#334155}.details strong{color:#172033}table{width:100%;border-collapse:collapse;margin-top:12px}th{padding:10px 9px;background:#881337;color:#fff;text-align:left;font-size:11px;letter-spacing:.4px;text-transform:uppercase}td{padding:11px 9px;border-bottom:1px solid #e2e8f0;vertical-align:top}td small{display:block;color:#64748b;margin-top:3px}.number{text-align:right;white-space:nowrap}.empty{text-align:center;color:#64748b}.totals{margin:22px 0 0 auto;width:290px}.total-row{display:flex;justify-content:space-between;padding:7px 0;color:#475569}.grand{margin-top:7px;padding:12px 0;border-top:2px solid #881337;color:#172033;font-size:17px;font-weight:800}.notes{margin-top:35px;padding-top:14px;border-top:1px solid #e2e8f0;color:#64748b;font-size:11px}.status{display:inline-block;padding:3px 8px;border-radius:999px;background:#fce7f3;color:#9d174d;font-weight:700;text-transform:capitalize}@media print{.invoice{max-width:none}.no-print{display:none!important}}</style></head><body><main class="invoice"><header class="top"><div><div class="brand">Softy<small>Global Cosmetics Lines</small></div><p>Dhaka, Bangladesh</p></div><div class="title"><h1>INVOICE</h1><p><strong>Invoice #:</strong> ${escapeHtml(invoiceNumber)}</p><p><strong>Date:</strong> ${dateTime(order.createdAt)}</p></div></header><section class="details"><div><h2>Bill to</h2><p><strong>${escapeHtml(customerName)}</strong></p><p>${escapeHtml(phone)}</p><p>${escapeHtml(email)}</p><p>${escapeHtml(addressLine)}</p></div><div><h2>Order details</h2><p><strong>Order status:</strong> <span class="status">${escapeHtml(order.status || 'pending')}</span></p><p><strong>Payment:</strong> ${escapeHtml(order.paymentMethod || 'Cash on Delivery')}</p><p><strong>Payment status:</strong> ${escapeHtml(order.paymentStatus || 'pending')}</p>${order.transactionId || order.bkashTransactionId || order.bkashTrxId ? `<p><strong>Transaction ID:</strong> ${escapeHtml(order.transactionId || order.bkashTransactionId || order.bkashTrxId)}</p>` : ''}</div></section><table><thead><tr><th>#</th><th>Item</th><th class="number">Qty</th><th class="number">Rate</th><th class="number">Amount</th></tr></thead><tbody>${rows}</tbody></table><section class="totals"><div class="total-row"><span>Subtotal</span><span>${money(subtotal)}</span></div>${discount ? `<div class="total-row"><span>Discount${order.couponCode ? ` (${escapeHtml(order.couponCode)})` : ''}</span><span>-${money(discount)}</span></div>` : ''}<div class="total-row"><span>Delivery charge</span><span>${money(delivery)}</span></div><div class="total-row grand"><span>Grand total</span><span>${money(total)}</span></div></section><footer class="notes"><p>Thank you for choosing Softy. This is a computer-generated invoice and does not require a signature.</p><p>Generated on ${dateTime(new Date())}</p></footer></main><script>window.onload=()=>setTimeout(()=>window.print(),150)</script></body></html>`);
-  targetWindow.document.close();
-  return true;
-  } catch (error) {
-    targetWindow.close();
-    return false;
+const money = value => Number(value ?? 0).toFixed(2)
+const invoiceNumber = order => order.orderNumber || order.orderId || String(order._id ?? '').slice(-8).toUpperCase()
+const bangladesh = { timeZone: 'Asia/Dhaka' }
+
+export function createOrderInvoice(order, logo, sourceUrl = '') {
+  const doc = new jsPDF({ unit: 'pt', format: [595.32, 841.92], compress: true, putOnlyUsedFonts: true })
+  const pt = value => value * 595.32 / 849
+  const text = (value, x, y, { bold = false, size = 14, align = 'left', font = 'helvetica' } = {}) => {
+    doc.setFont(font, bold ? 'bold' : 'normal').setFontSize(pt(size))
+    doc.text(String(value ?? ''), pt(x), pt(y), { align })
   }
+  const split = (value, width) => {
+    doc.setFont('helvetica', 'normal').setFontSize(pt(14))
+    return doc.splitTextToSize(String(value ?? ''), pt(width))
+  }
+  const line = (x, y, right, bottom = y) => doc.line(pt(x), pt(y), pt(right), pt(bottom))
+  const edges = [40, 82, 451, 545, 639, 696, 742, 808]
+  const address = order.shippingAddress || order.shippingInfo || order.address || {}
+  const customer = order.user || {}
+  const items = (order.items || order.orderItems || []).map(item => ({
+    name: item.name || item.product?.name || 'Product',
+    qty: Number(item.quantity ?? item.qty ?? 0),
+    free: Number(item.freeQty ?? 0),
+    price: Number(item.price ?? item.product?.price ?? 0),
+    tp: item.tradePrice ?? item.tp,
+  }))
+  const subtotal = Number(order.subtotal ?? items.reduce((sum, item) => sum + item.qty * item.price, 0))
+  const discount = Number(order.discount ?? order.couponDiscount ?? 0)
+  const delivery = Number(order.deliveryCharge ?? order.shippingCost ?? 0)
+  const total = Number(order.total ?? order.totalAmount ?? (subtotal - discount + delivery))
+  const number = invoiceNumber(order)
+  const date = order.createdAt ? new Date(order.createdAt).toLocaleDateString('en-CA', bangladesh) : ''
+  doc.setProperties({ title: `Invoice - ${number}` })
+  doc.setLineWidth(pt(0.7)).setDrawColor(45)
+
+  function header() {
+    doc.addImage(logo, 'PNG', pt(50), pt(49), pt(230), pt(86.5))
+    text("GLOBAL COSMETICS LINE'S", 552, 62, { size: 24, bold: true, align: 'center' })
+    ;['64/68,North kamalapur, Dhaka-1217', 'Contact : 01911238421', 'E-mail : globalcosmeticslines@gmail.com', 'www.globalcosmeticslines.com'].forEach((value, index) => text(value, 552, 87 + index * 19, { align: 'center' }))
+    text('INVOICE', 424, 180, { size: 20, bold: true, align: 'center' })
+    text('Order No', 635, 206, { bold: true, align: 'right' })
+    text(':', 650, 206)
+    text(number, 808, 206, { align: 'right' })
+    text('Date', 635, 228, { bold: true, align: 'right' })
+    text(':', 650, 228)
+    text(date, 808, 228, { align: 'right' })
+    let y = 206
+    for (const [label, value] of [
+      ['Customer ID', order.customerId || customer.customerId || (typeof order.user === 'string' ? order.user : customer._id)],
+      ['Customer Name', address.name || order.customerName || customer.name],
+      ['Address', [address.street || address.address, address.city, address.division, address.zip || address.postalCode].filter(Boolean).join(', ')],
+      ['Area', [address.area, address.district].filter(Boolean).join(', ')],
+      ['Contact Number', address.phone || order.phone || customer.phone],
+    ]) {
+      const lines = split(value, 270)
+      text(label, 40, y, { bold: true })
+      text(':', 200, y)
+      lines.forEach((entry, index) => text(entry, 214, y + index * 16))
+      y += 22 + Math.max(0, lines.length - 1) * 16
+    }
+    return y - 13
+  }
+
+  function row(y, height, values, headings = false) {
+    edges.forEach(x => line(x, y, x, y + height))
+    line(edges[0], y, edges.at(-1))
+    line(edges[0], y + height, edges.at(-1))
+    values.forEach((value, i) => {
+      const align = headings || [0, 4, 5].includes(i) ? 'center' : i === 1 ? 'left' : 'right'
+      const x = align === 'center' ? (edges[i] + edges[i + 1]) / 2 : align === 'left' ? edges[i] + 7 : edges[i + 1] - 7
+      const lines = Array.isArray(value) ? value : [value]
+      lines.forEach((entry, index) => text(entry, x, y + (headings ? (lines.length > 1 ? 19 : 28) : 16) + index * 16, { align, bold: headings }))
+    })
+    return y + height
+  }
+  const tableHeading = y => row(y, 45, ['SL', 'Description', 'TP', 'DP Price', 'Qty', ['Total', 'Qty'], 'Amount'], true)
+  let y = tableHeading(header())
+  items.forEach((item, index) => {
+    const description = split(item.name, 355)
+    const height = 22 + (description.length - 1) * 16
+    if (y + height > 1120) { doc.addPage(); y = tableHeading(45) }
+    y = row(y, height, [index + 1, description, item.tp == null ? '' : money(item.tp), money(item.price), `${item.qty}+${item.free}`, item.qty + item.free, money(item.qty * item.price)])
+  })
+
+  const comments = split(order.comments || order.notes || address.notes || '', 675)
+  if (y + 275 + comments.length * 16 > 1160) { doc.addPage(); y = 50 }
+  const qty = items.reduce((sum, item) => sum + item.qty, 0)
+  const free = items.reduce((sum, item) => sum + item.free, 0)
+  text('Total', 340, y + 15, { bold: true, align: 'center' })
+  text(`${qty}+${free}`, 668, y + 15, { bold: true, align: 'center' })
+  text(qty + free, 720, y + 15, { bold: true, align: 'center' })
+  y += 22
+  const totals = [['Total', subtotal], ['Commision DB% (-)', discount]]
+  if (delivery) totals.push(['Delivery charge', delivery])
+  totals.push(['Net Total', total])
+  for (const [label, value] of totals) {
+    doc.rect(pt(466), pt(y), pt(342), pt(29))
+    line(678, y, 678, y + 29)
+    text(`${label} :`, 476, y + 19, { bold: true })
+    text(money(value), 800, y + 19, { align: 'right' })
+    y += 29
+  }
+  y += 23
+  text('Comments:', 40, y, { bold: true })
+  comments.forEach((entry, index) => text(entry, 121, y + index * 16))
+  y += 20 + Math.max(0, comments.length - 1) * 16
+  const paisa = Math.round(Math.abs(total) * 100)
+  const inWords = `${total < 0 ? 'Minus ' : ''}${words(Math.floor(paisa / 100))} taka${paisa % 100 ? ` and ${words(paisa % 100)} paisa` : ''} only.`
+  text('In Word :', 40, y, { bold: true })
+  const wordLines = split(inWords, 690)
+  wordLines.forEach((entry, index) => text(entry, 104, y + index * 16))
+  y += (wordLines.length - 1) * 16
+  doc.setDrawColor(170)
+  line(104, y + 3, 798)
+  y += 80
+  ;['Check By', 'Received by', 'Authorized'].forEach((label, index) => {
+    const x = [40, 317, 594][index]
+    line(x, y, x + 215)
+    text(label, x + 107.5, y + 20, { bold: true, align: 'center' })
+  })
+
+  const pages = doc.getNumberOfPages()
+  for (let page = 1; page <= pages; page++) {
+    doc.setPage(page)
+    text(`Invoice - ${number}`, 2, 12, { font: 'times' })
+    if (sourceUrl) text(sourceUrl, 847, 12, { font: 'times', align: 'right' })
+    text(`${page} of ${pages}`, 2, 1197, { font: 'times' })
+    text(new Date().toLocaleString('en-US', bangladesh), 847, 1197, { font: 'times', align: 'right' })
+  }
+  return doc
+}
+
+export async function downloadOrderInvoice(order) {
+  const response = await fetch('/brand/gcl-invoice-logo.png')
+  if (!response.ok) throw new Error('Invoice logo could not be loaded')
+  const logo = new Uint8Array(await response.arrayBuffer())
+  createOrderInvoice(order, logo, `${window.location.origin}/admin/orders`)
+    .save(`Invoice-${invoiceNumber(order).replace(/[^a-z0-9_-]/gi, '-')}.pdf`)
 }
