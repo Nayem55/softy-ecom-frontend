@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAdminAuth, adminAPI } from './AdminLayout';
 import toast from 'react-hot-toast';
 import PageHeader from '../../components/common/PageHeader';
@@ -69,6 +69,7 @@ const getPaymentInfo = (order) => {
 
 const AdminOrders = () => {
   const { user } = useAdminAuth();
+  const navigate = useNavigate();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -294,13 +295,18 @@ const AdminOrders = () => {
                     const itemCount = order.items?.length || order.orderItems?.length || 0;
                     const lastUpdate = order.updatedAt || order.statusChangedAt || order.createdAt;
                     const payment = getPaymentInfo(order);
+                    const detailPath = `/admin/orders/${order._id}`;
                     return (
                       <tr
                         key={order._id}
-                        className={`transition-colors hover:bg-gray-50 ${payment.isPaid || payment.needsReview ? 'bg-emerald-50/40' : ''}`}
+                        onClick={(event) => {
+                          if (event.defaultPrevented || event.target.closest('a, button, select, input, label')) return;
+                          navigate(detailPath);
+                        }}
+                        className={`cursor-pointer transition-colors hover:bg-gray-50 focus-within:bg-gray-50 ${payment.isPaid || payment.needsReview ? 'bg-emerald-50/40' : ''}`}
                       >
                         <td className="px-4 py-3">
-                          <Link to={`/admin/orders/${order._id}`} className="font-mono text-rose-600 hover:text-rose-700 font-medium">
+                          <Link to={detailPath} className="font-mono text-rose-600 hover:text-rose-700 font-medium">
                             #{order._id?.slice(-8)?.toUpperCase() || order.orderNumber || '-'}
                           </Link>
                         </td>
@@ -352,7 +358,7 @@ const AdminOrders = () => {
                               ))}
                             </select>
                             <Link
-                              to={`/admin/orders/${order._id}`}
+                              to={detailPath}
                               className="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
                               title="View Details"
                             >
