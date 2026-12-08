@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useLocation, useParams, Link } from 'react-router-dom';
 import ProductCard from '../../components/common/ProductCard';
 import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
+import { useAuth } from '../../context/AuthContext';
 import API from '../../api/axios';
 import toast from 'react-hot-toast';
 import SEO from '../../components/common/SEO';
@@ -46,6 +47,8 @@ const productEditorial = {
 
 export default function ProductDetail() {
   const { id } = useParams();
+  const { pathname, hash } = useLocation();
+  const { user, logout } = useAuth();
   const { addToCart } = useCart();
   const { addToWishlist, removeFromWishlist, isInWishlist } = useWishlist();
 
@@ -53,7 +56,7 @@ export default function ProductDetail() {
   const [loading, setLoading] = useState(true);
   const [selectedImage, setSelectedImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
-  const [activeTab, setActiveTab] = useState('description');
+  const [activeTab, setActiveTab] = useState(hash === '#reviews' ? 'reviews' : 'description');
   const [reviews, setReviews] = useState([]);
   const [relatedProducts, setRelatedProducts] = useState([]);
   const [reviewForm, setReviewForm] = useState({ rating: 5, comment: '' });
@@ -103,6 +106,12 @@ export default function ProductDetail() {
     if (product) setIsWishlisted(isInWishlist(product._id));
   }, [product, isInWishlist]);
 
+  useEffect(() => {
+    if (!loading && hash === '#reviews' && activeTab === 'reviews') {
+      document.getElementById('reviews')?.scrollIntoView({ block: 'start' });
+    }
+  }, [loading, hash, activeTab]);
+
   const handleAddToCart = async () => {
     try {
       await addToCart(product, null, quantity);
@@ -136,18 +145,21 @@ export default function ProductDetail() {
 
   const handleReviewSubmit = async (e) => {
     e.preventDefault();
-    if (!reviewForm.comment.trim()) {
+    if (!user || submittingReview) return;
+    const comment = reviewForm.comment.trim();
+    if (!comment) {
       toast.error('Please write a review');
       return;
     }
     setSubmittingReview(true);
     try {
-      const { data } = await API.post(`/products/${id}/reviews`, reviewForm);
-      setReviews([data.data || data.review, ...reviews]);
+      await API.post(`/products/${product._id}/reviews`, { rating: reviewForm.rating, comment });
       setReviewForm({ rating: 5, comment: '' });
-      toast.success('Review submitted!');
+      toast.success('Review submitted for approval.');
     } catch (error) {
-      toast.error(error.response?.data?.message || 'Failed to submit review');
+      if (error.response?.status === 401) logout();
+      const response = error.response?.data;
+      toast.error(response?.error || response?.message || 'Failed to submit review. Please try again.');
     } finally {
       setSubmittingReview(false);
     }
@@ -581,7 +593,7 @@ export default function ProductDetail() {
               </div>
             )}
             {activeTab === 'reviews' && (
-              <div className="space-y-8">
+              <div id="reviews" className="scroll-mt-32 space-y-8">
                 <div className="flex flex-col sm:flex-row gap-8 items-start">
                   <div className="text-center">
                     <div className="text-5xl font-bold text-charcoal">{getAverageRating()}</div>
@@ -606,7 +618,7 @@ export default function ProductDetail() {
                   </div>
 
                   <div className="flex-1 w-full">
-                    <form onSubmit={handleReviewSubmit} className="bg-charcoal/5 rounded-xl p-5">
+                    {user ? <form onSubmit={handleReviewSubmit} className="bg-charcoal/5 rounded-xl p-5">
                       <h4 className="font-semibold text-charcoal mb-3">Write a Review</h4>
                       <div className="mb-3">
                         <label className="block text-sm text-charcoal/60 mb-1">Rating</label>
@@ -633,10 +645,12 @@ export default function ProductDetail() {
                         </div>
                       </div>
                       <textarea
+                        aria-label="Review comment"
                         value={reviewForm.comment}
                         onChange={(e) => setReviewForm((prev) => ({ ...prev, comment: e.target.value }))}
                         placeholder="Share your experience with this product..."
                         rows={3}
+                        required
                         className="w-full px-4 py-3 bg-white border border-charcoal/20 rounded-lg text-sm text-charcoal placeholder-charcoal/40 focus:outline-none focus:border-oxblood resize-none transition-colors"
                       />
                       <button
@@ -646,7 +660,18 @@ export default function ProductDetail() {
                       >
                         {submittingReview ? 'Submitting...' : 'Submit Review'}
                       </button>
-                    </form>
+                    </form> : (
+                      <div className="bg-charcoal/5 rounded-xl p-5">
+                        <h4 className="font-semibold text-charcoal mb-3">Write a Review</h4>
+                        <Link
+                          to="/account"
+                          state={{ reviewProductPath: pathname }}
+                          className="inline-flex rounded-lg bg-oxblood px-6 py-2.5 text-sm font-semibold text-ivory hover:bg-oxblood-dark"
+                        >
+                          Sign in to write a review
+                        </Link>
+                      </div>
+                    )}
                   </div>
                 </div>
                 <div className="space-y-4">

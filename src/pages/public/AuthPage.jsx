@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import toast from 'react-hot-toast';
 import SEO from '../../components/common/SEO';
 
 export default function AuthPage() {
   const { user, login, register, logout } = useAuth();
+  const { state } = useLocation();
   const [tab, setTab] = useState('login');
   const [form, setForm] = useState({ name: '', email: '', password: '', phone: '' });
   const [showPassword, setShowPassword] = useState(false);
@@ -37,6 +38,10 @@ export default function AuthPage() {
   };
 
   if (user) {
+    const reviewProductPath = state?.reviewProductPath;
+    if (typeof reviewProductPath === 'string' && /^\/product\/[a-z0-9_-]+$/i.test(reviewProductPath)) {
+      return <Navigate to={{ pathname: reviewProductPath, hash: '#reviews' }} replace />;
+    }
     return (
       <div className="max-w-[600px] mx-auto px-4 py-16">
         <SEO
