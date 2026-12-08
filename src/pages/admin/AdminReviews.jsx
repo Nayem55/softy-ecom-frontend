@@ -128,6 +128,7 @@ export default function AdminReviews() {
   };
 
   const getUserName = (review) => {
+    if (review.displayName) return review.displayName;
     if (review.user?.name) return review.user.name;
     if (review.user?.email) return review.user.email;
     if (typeof review.user === 'string') return review.user;

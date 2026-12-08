@@ -3,7 +3,6 @@ import { useLocation, useParams, Link } from 'react-router-dom';
 import ProductCard from '../../components/common/ProductCard';
 import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
-import { useAuth } from '../../context/AuthContext';
 import API from '../../api/axios';
 import toast from 'react-hot-toast';
 import SEO from '../../components/common/SEO';
@@ -47,8 +46,7 @@ const productEditorial = {
 
 export default function ProductDetail() {
   const { id } = useParams();
-  const { pathname, hash } = useLocation();
-  const { user, logout } = useAuth();
+  const { hash } = useLocation();
   const { addToCart } = useCart();
   const { addToWishlist, removeFromWishlist, isInWishlist } = useWishlist();
 
@@ -59,7 +57,7 @@ export default function ProductDetail() {
   const [activeTab, setActiveTab] = useState(hash === '#reviews' ? 'reviews' : 'description');
   const [reviews, setReviews] = useState([]);
   const [relatedProducts, setRelatedProducts] = useState([]);
-  const [reviewForm, setReviewForm] = useState({ rating: 5, comment: '' });
+  const [reviewForm, setReviewForm] = useState({ rating: 5, comment: '', displayName: '' });
   const [submittingReview, setSubmittingReview] = useState(false);
   const [isWishlisted, setIsWishlisted] = useState(false);
 
@@ -145,7 +143,7 @@ export default function ProductDetail() {
 
   const handleReviewSubmit = async (e) => {
     e.preventDefault();
-    if (!user || submittingReview) return;
+    if (submittingReview) return;
     const comment = reviewForm.comment.trim();
     if (!comment) {
       toast.error('Please write a review');
@@ -153,11 +151,10 @@ export default function ProductDetail() {
     }
     setSubmittingReview(true);
     try {
-      await API.post(`/products/${product._id}/reviews`, { rating: reviewForm.rating, comment });
-      setReviewForm({ rating: 5, comment: '' });
+      await API.post(`/products/${product._id}/reviews`, { ...reviewForm, comment });
+      setReviewForm({ rating: 5, comment: '', displayName: '' });
       toast.success('Review submitted for approval.');
     } catch (error) {
-      if (error.response?.status === 401) logout();
       const response = error.response?.data;
       toast.error(response?.error || response?.message || 'Failed to submit review. Please try again.');
     } finally {
@@ -618,7 +615,7 @@ export default function ProductDetail() {
                   </div>
 
                   <div className="flex-1 w-full">
-                    {user ? <form onSubmit={handleReviewSubmit} className="bg-charcoal/5 rounded-xl p-5">
+                    <form onSubmit={handleReviewSubmit} className="bg-charcoal/5 rounded-xl p-5">
                       <h4 className="font-semibold text-charcoal mb-3">Write a Review</h4>
                       <div className="mb-3">
                         <label className="block text-sm text-charcoal/60 mb-1">Rating</label>
@@ -627,6 +624,8 @@ export default function ProductDetail() {
                             <button
                               key={star}
                               type="button"
+                              aria-label={`${star} ${star === 1 ? 'star' : 'stars'}`}
+                              aria-pressed={star === reviewForm.rating}
                               onClick={() => setReviewForm((prev) => ({ ...prev, rating: star }))}
                               className="transition-transform hover:scale-110"
                             >
@@ -644,6 +643,16 @@ export default function ProductDetail() {
                           ))}
                         </div>
                       </div>
+                      <label className="mb-3 block text-sm text-charcoal/75">
+                        Display name (optional)
+                        <input
+                          type="text"
+                          value={reviewForm.displayName}
+                          onChange={(e) => setReviewForm((prev) => ({ ...prev, displayName: e.target.value }))}
+                          maxLength={80}
+                          className="mt-1 w-full rounded-lg border border-charcoal/20 bg-white px-4 py-2.5 text-charcoal focus:border-oxblood focus:outline-none"
+                        />
+                      </label>
                       <textarea
                         aria-label="Review comment"
                         value={reviewForm.comment}
@@ -651,6 +660,7 @@ export default function ProductDetail() {
                         placeholder="Share your experience with this product..."
                         rows={3}
                         required
+                        maxLength={2000}
                         className="w-full px-4 py-3 bg-white border border-charcoal/20 rounded-lg text-sm text-charcoal placeholder-charcoal/40 focus:outline-none focus:border-oxblood resize-none transition-colors"
                       />
                       <button
@@ -660,18 +670,7 @@ export default function ProductDetail() {
                       >
                         {submittingReview ? 'Submitting...' : 'Submit Review'}
                       </button>
-                    </form> : (
-                      <div className="bg-charcoal/5 rounded-xl p-5">
-                        <h4 className="font-semibold text-charcoal mb-3">Write a Review</h4>
-                        <Link
-                          to="/account"
-                          state={{ reviewProductPath: pathname }}
-                          className="inline-flex rounded-lg bg-oxblood px-6 py-2.5 text-sm font-semibold text-ivory hover:bg-oxblood-dark"
-                        >
-                          Sign in to write a review
-                        </Link>
-                      </div>
-                    )}
+                    </form>
                   </div>
                 </div>
                 <div className="space-y-4">
@@ -685,11 +684,11 @@ export default function ProductDetail() {
                         <div className="flex items-center justify-between mb-2">
                           <div className="flex items-center gap-3">
                             <div className="w-10 h-10 rounded-full bg-oxblood/10 flex items-center justify-center text-oxblood font-bold text-sm">
-                              {review.user?.name?.charAt(0) || 'U'}
+                              {(review.displayName || review.user?.name || 'Anonymous').charAt(0)}
                             </div>
                             <div>
                               <p className="font-semibold text-charcoal text-sm">
-                                {review.user?.name || 'Anonymous'}
+                                {review.displayName || review.user?.name || 'Anonymous'}
                               </p>
                               <div className="flex items-center gap-1">
                                 {[1, 2, 3, 4, 5].map((star) => (
