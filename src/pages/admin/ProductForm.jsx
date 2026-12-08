@@ -7,6 +7,7 @@ import InstructionBox from '../../components/common/InstructionBox';
 import BulkImport from '../../components/common/BulkImport';
 import { LoadingSpinner } from '../../components/common/LoadingSpinner';
 import ErrorDisplay from '../../components/common/ErrorDisplay';
+import { GripVertical } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 const ProductForm = () => {
@@ -23,6 +24,9 @@ const ProductForm = () => {
   const [brands, setBrands] = useState([]);
   const [imageUploading, setImageUploading] = useState(false);
   const [imageUrlInput, setImageUrlInput] = useState('');
+  const [draggedImageIndex, setDraggedImageIndex] = useState(null);
+  const [imageDropTarget, setImageDropTarget] = useState(null);
+  const [selectedImageIndex, setSelectedImageIndex] = useState(null);
   const [validationErrors, setValidationErrors] = useState({});
   const [isDirty, setIsDirty] = useState(false);
   const [showLeaveConfirm, setShowLeaveConfirm] = useState(false);
@@ -184,7 +188,7 @@ const ProductForm = () => {
         isFeatured: product.isFeatured || false,
         isBestSeller: product.isBestSeller || false,
         isNew: product.isNew || false,
-        images: product.images || [],
+        images: product.images?.length ? product.images : product.image ? [product.image] : [],
         stitchVariations: (product.stitchVariations || []).map((variation) => ({
           ...variation,
           requiresSize: variation.requiresSize ?? defaultRequiresSize(variation.type),
@@ -350,10 +354,30 @@ const ProductForm = () => {
   };
 
   const handleRemoveImage = (index) => {
+    clearImageDrag();
+    setSelectedImageIndex(null);
     setFormData((prev) => ({
       ...prev,
       images: prev.images.filter((_, i) => i !== index),
     }));
+    markDirty();
+  };
+
+  const clearImageDrag = () => {
+    setDraggedImageIndex(null);
+    setImageDropTarget(null);
+  };
+
+  const swapImages = (from, to) => {
+    setSelectedImageIndex(null);
+    if (from === to) return;
+
+    setFormData((prev) => {
+      if (!prev.images[from] || !prev.images[to]) return prev;
+      const images = [...prev.images];
+      [images[from], images[to]] = [images[to], images[from]];
+      return { ...prev, images };
+    });
     markDirty();
   };
 
@@ -382,6 +406,7 @@ const ProductForm = () => {
       const payload = {
         ...formData,
         ...taxonomy,
+        image: formData.images[0] || '',
         regularPrice: Number(formData.regularPrice),
         salePrice: formData.isOnSale ? Number(formData.salePrice) : null,
         price: formData.isOnSale ? Number(formData.salePrice) : Number(formData.regularPrice),
@@ -985,26 +1010,69 @@ const ProductForm = () => {
         {/* Images */}
         <div className="bg-white rounded-xl border border-gray-200 p-6">
           <h2 className="text-lg font-semibold text-gray-900 mb-4">Product Images</h2>
-          <p className="text-sm text-gray-500 mb-4">Upload or add up to 6 image links. The first image will be the main image.</p>
+          <p className="text-sm text-gray-500 mb-4">Add up to 6 images. Drag one onto another to swap them, or select Swap on two images. The first image is the main image.</p>
           <div className="flex flex-col sm:flex-row gap-2 mb-4"><input value={imageUrlInput} onChange={(e) => setImageUrlInput(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleAddImageUrl(); } }} placeholder="https://example.com/product-image.jpg" className="flex-1 px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500" /><button type="button" onClick={handleAddImageUrl} className="px-4 py-2 text-sm font-semibold text-rose-600 bg-rose-50 rounded-lg hover:bg-rose-100">Add image link</button></div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
             {formData.images.map((imageUrl, index) => (
-              <div key={index} className="relative group aspect-square rounded-lg overflow-hidden border border-gray-200">
+              <div
+                key={index}
+                draggable={formData.images.length > 1 && !submitting}
+                onDragStart={(event) => {
+                  event.dataTransfer.setData('text/plain', String(index + 1));
+                  event.dataTransfer.effectAllowed = 'move';
+                  setSelectedImageIndex(null);
+                  setDraggedImageIndex(index);
+                }}
+                onDragOver={(event) => {
+                  if (draggedImageIndex === null || draggedImageIndex === index) return;
+                  event.preventDefault();
+                  event.dataTransfer.dropEffect = 'move';
+                  setImageDropTarget(index);
+                }}
+                onDragLeave={(event) => {
+                  if (!event.currentTarget.contains(event.relatedTarget)) {
+                    setImageDropTarget((target) => target === index ? null : target);
+                  }
+                }}
+                onDrop={(event) => {
+                  if (draggedImageIndex === null) return;
+                  event.preventDefault();
+                  swapImages(draggedImageIndex, index);
+                  clearImageDrag();
+                }}
+                onDragEnd={clearImageDrag}
+                className={`relative group aspect-square rounded-lg overflow-hidden border border-gray-200 ${formData.images.length > 1 ? 'cursor-grab active:cursor-grabbing' : ''} ${imageDropTarget === index || selectedImageIndex === index ? 'ring-2 ring-rose-600 ring-offset-2' : ''} ${draggedImageIndex === index ? 'opacity-60' : ''}`}
+              >
                 <img
                   src={imageUrl}
                   alt={`Product ${index + 1}`}
-                  className="w-full h-full object-cover"
+                  draggable={false}
+                  className="w-full h-full object-cover select-none"
                 />
                 {index === 0 && (
                   <span className="absolute top-2 left-2 px-2 py-0.5 bg-rose-600 text-white text-[10px] font-bold rounded">
                     MAIN
                   </span>
                 )}
+                {formData.images.length > 1 && (
+                  <button
+                    type="button"
+                    aria-label={`Swap image ${index + 1}`}
+                    aria-pressed={selectedImageIndex === index}
+                    disabled={submitting}
+                    onClick={() => selectedImageIndex === null ? setSelectedImageIndex(index) : swapImages(selectedImageIndex, index)}
+                    className="absolute bottom-2 left-2 inline-flex min-h-8 items-center gap-1 rounded-md bg-black/75 px-2 text-xs font-medium text-white hover:bg-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                  >
+                    <GripVertical size={14} aria-hidden="true" />
+                    {selectedImageIndex === index ? 'Selected' : 'Swap'}
+                  </button>
+                )}
                 <button
                   type="button"
+                  aria-label={`Remove image ${index + 1}`}
                   onClick={() => handleRemoveImage(index)}
-                  className="absolute top-2 right-2 w-7 h-7 bg-black/60 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black/80"
+                  className="absolute top-2 right-2 w-7 h-7 bg-black/60 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity hover:bg-black/80"
                 >
                   <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
