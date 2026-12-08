@@ -391,17 +391,17 @@ export default function ProductDetail() {
             </div>
 
             {additionalNote && (
-              <div className="mb-6 border border-gold/35 bg-gold/10 px-4 py-3 rounded-lg">
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-oxblood mb-1">
+              <div className="softy-detail-note rounded-lg border border-gold/35 bg-gold/10">
+                <p className="mb-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-oxblood">
                   Additional Note
                 </p>
-                <p className="text-sm leading-relaxed text-charcoal/75 whitespace-pre-line">
+                <p className="whitespace-pre-line break-words text-sm leading-relaxed text-charcoal/75">
                   {additionalNote}
                 </p>
               </div>
             )}
 
-            <div className="softy-purchase-controls mt-8 flex flex-col gap-3">
+            <div className="softy-purchase-controls flex flex-col gap-3">
               <div className="flex items-center gap-3">
                 <div className="softy-quantity-control flex items-center border border-charcoal/20 rounded-lg overflow-hidden h-[52px]">
                   <button
