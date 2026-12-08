@@ -122,9 +122,7 @@ export default function AdminReviews() {
 
   /* ---- Helpers ---- */
   const getProductName = (review) => {
-    if (review.product?.name) return review.product.name;
-    if (typeof review.product === 'string') return review.product;
-    return 'Unknown Product';
+    return review.productName || review.product?.name || 'Product unavailable';
   };
 
   const getUserName = (review) => {
