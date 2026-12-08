@@ -1,11 +1,11 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import API from '../../api/axios';
 import { optimizedImageUrl, optimizedImageSrcSet } from '../../utils/imageUrl';
 
-export default function HeroSlider() {
-  const [banners, setBanners] = useState([]);
-  const [sliderSettings, setSliderSettings] = useState({ autoplay: true, intervalMs: 5000 });
+export default function HeroSlider({ banners, settings }) {
+  const autoplay = settings?.autoplay !== false;
+  const savedInterval = Number(settings?.intervalMs ?? 5000);
+  const interval = Number.isFinite(savedInterval) ? Math.min(30000, Math.max(2000, savedInterval)) : 5000;
   const [current, setCurrent] = useState(0);
   const [dragOffset, setDragOffset] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
@@ -13,19 +13,10 @@ export default function HeroSlider() {
   const dragRef = useRef({ startX: 0, startY: 0, moved: false });
 
   useEffect(() => {
-    Promise.all([API.get('/banners'), API.get('/settings')]).then(([bannerResponse, settingsResponse]) => {
-      setBanners(bannerResponse.data.banners || []);
-      const saved = settingsResponse.data.settings?.bannerSlider || {};
-      const intervalMs = Number(saved.intervalMs);
-      setSliderSettings({ autoplay: saved.autoplay !== false, intervalMs: Number.isFinite(intervalMs) ? Math.min(30000, Math.max(2000, intervalMs)) : 5000 });
-    }).catch(() => setBanners([]));
-  }, []);
-
-  useEffect(() => {
-    if (banners.length <= 1 || !sliderSettings.autoplay) return;
-    const timer = setInterval(() => setCurrent(c => (c + 1) % banners.length), sliderSettings.intervalMs);
+    if (banners.length <= 1 || !autoplay || isDragging) return;
+    const timer = setInterval(() => setCurrent(c => (c + 1) % banners.length), interval);
     return () => clearInterval(timer);
-  }, [banners.length, sliderSettings.autoplay, sliderSettings.intervalMs]);
+  }, [banners.length, autoplay, interval, isDragging]);
 
   const goToSlide = (index) => {
     if (!banners.length) return;
@@ -98,7 +89,8 @@ export default function HeroSlider() {
   return (
     <section
       ref={sliderRef}
-      className="relative h-[78vh] min-h-[460px] overflow-hidden touch-pan-y"
+      aria-label="Homepage banners"
+      className="relative overflow-hidden touch-pan-y"
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
@@ -113,32 +105,33 @@ export default function HeroSlider() {
         style={{ transform: `translateX(calc(-${current * 100}% + ${dragOffset}px))` }}
       >
         {banners.map((b, i) => (
-          <div key={i} className="relative flex h-full min-w-full items-center">
-            <picture className="absolute inset-0 block">
+          <div key={b._id || i} className="relative grid w-full min-w-0 shrink-0 items-center" inert={i !== current}>
+            <picture className="col-start-1 row-start-1 block self-center">
               {b.mobileImage && <source media="(max-width: 767px)" srcSet={optimizedImageUrl(b.mobileImage, { width: 1000, quality: 'auto:good' })} />}
-              <img src={optimizedImageUrl(b.image, { width: 2000, quality: 'auto:good' })} srcSet={optimizedImageSrcSet(b.image, [1000, 1600, 2000], { quality: 'auto:good' })} sizes="100vw" alt={b.title || 'Homepage banner'} className="h-full w-full object-cover object-center" />
+              <img src={optimizedImageUrl(b.image, { width: 2000, quality: 'auto:good' })} srcSet={optimizedImageSrcSet(b.image, [1000, 1600, 2000], { quality: 'auto:good' })} sizes="100vw" alt={b.title || 'Homepage banner'} className="block h-auto w-full" />
             </picture>
+            {(b.subtitle || b.description || (b.linkText && (b.linkUrl || b.link))) && <>
             <div className="absolute inset-0 bg-gradient-to-r from-charcoal/60 via-charcoal/10 to-transparent" />
-            <div className="relative z-10 text-white max-w-lg px-8 sm:px-14">
+            <div className="relative z-10 col-start-1 row-start-1 text-white max-w-lg px-8 sm:px-14">
               <span className="text-xs tracking-[0.28em] uppercase text-blush mb-4 block">{b.title}</span>
               <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl leading-[1.08] mb-5">{b.subtitle}</h1>
               <p className="text-sm leading-relaxed mb-7 max-w-sm text-[#EFE7DD]">{b.description}</p>
-              <Link
-                to={b.link || '/shop'}
+              {b.linkText && (b.linkUrl || b.link) && <Link
+                to={b.linkUrl || b.link}
                 onClick={handleLinkClick}
                 className="inline-block border border-white text-white px-8 py-3.5 text-xs tracking-[0.16em] uppercase hover:bg-white hover:text-charcoal transition-all"
               >
-                {b.linkText || 'Shop Now'}
-              </Link>
-            </div>
+                {b.linkText}
+              </Link>}
+            </div></>}
           </div>
         ))}
       </div>
-      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-2.5 z-20">
+      {banners.length > 1 && <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-2.5 z-20">
         {banners.map((_, i) => (
-          <button key={i} onClick={() => goToSlide(i)} className={`h-2 rounded-full transition-all duration-300 ${i === current ? 'bg-white w-[22px]' : 'bg-white/50 w-2'}`} />
+          <button key={i} type="button" aria-label={`Show banner ${i + 1}`} aria-pressed={i === current} onClick={() => goToSlide(i)} className={`h-3 rounded-full border border-white transition-all duration-300 ${i === current ? 'bg-oxblood w-7' : 'bg-white w-3'}`} />
         ))}
-      </div>
+      </div>}
     </section>
   );
 }

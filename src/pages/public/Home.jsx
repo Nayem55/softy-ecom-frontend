@@ -4,17 +4,18 @@ import { Link } from 'react-router-dom'
 import API from '../../api/axios'
 import ProductCard from '../../components/common/ProductCard'
 import SEO from '../../components/common/SEO'
+import HeroSlider from '../../components/home/HeroSlider'
 import { catalogItems } from '../../data/apiCatalog'
 import { optimizedImageUrl } from '../../utils/imageUrl'
 
 export default function Home() {
-  const [state, setState] = useState({ settings: null, products: [], categories: [] })
+  const [state, setState] = useState({ settings: null, products: [], categories: [], banners: [] })
   const [status, setStatus] = useState('loading')
 
   useEffect(() => {
     let active = true
     setStatus('loading')
-    Promise.allSettled([API.get('/settings'), API.get('/products?limit=100&isActive=true'), API.get('/categories')]).then(([settings, products, categories]) => {
+    Promise.allSettled([API.get('/settings'), API.get('/products?limit=100&isActive=true'), API.get('/categories'), API.get('/banners')]).then(([settings, products, categories, banners]) => {
       if (!active) return
       const liveProducts = products.status === 'fulfilled' ? catalogItems(products.value.data, 'products') : null
       if (!liveProducts) { setStatus('error'); return }
@@ -22,6 +23,7 @@ export default function Home() {
         settings: settings.status === 'fulfilled' ? settings.value.data.settings || {} : {},
         products: liveProducts,
         categories: categories.status === 'fulfilled' ? catalogItems(categories.value.data, 'categories') || [] : [],
+        banners: banners.status === 'fulfilled' ? (catalogItems(banners.value.data, 'banners') || []).filter(banner => banner?.image) : [],
       })
       setStatus('ready')
     })
@@ -36,10 +38,10 @@ export default function Home() {
 
   return <div className="softy-home">
     <SEO />
-    <section className="softy-hero">
+    {state.banners.length ? <HeroSlider banners={state.banners} settings={state.settings?.bannerSlider} /> : <section className="softy-hero">
       {hero.image && <img src={optimizedImageUrl(hero.image, { width: 2000, quality: 'auto:good' })} alt="Softy skincare ritual" />}
       <div className="softy-shell"><div className="softy-hero-copy"><span className="softy-eyebrow">{hero.eyebrow}</span><h1>{hero.title}</h1><p>{hero.description}</p><Link className="softy-button" to={hero.buttonLink || '/shop'}>{hero.buttonText || 'Shop skincare'} <ArrowRight size={17} /></Link></div></div>
-    </section>
+    </section>}
     <section className="softy-trust-band"><div className="softy-shell softy-trust"><div><Leaf size={22} />Gentle formulas</div><div><Heart size={22} />Made for daily care</div><div><ShieldCheck size={22} />Authentic products</div><div><Truck size={22} />Delivery across Bangladesh</div></div></section>
     <section className="softy-shell softy-section softy-needs">
       <div className="softy-needs-heading"><div><span className="softy-eyebrow">Shop by need</span><h2>Care made for your routine.</h2></div><div className="softy-needs-intro"><p>Build a routine around what your skin needs today, with a few dependable steps that feel easy to keep.</p><Link className="softy-text-link" to="/shop">All products <ArrowRight size={14} /></Link></div></div>
