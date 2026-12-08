@@ -1,3 +1,4 @@
+import { optimizedImageUrl } from '../../utils/imageUrl'
 import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useAdminAuth, adminAPI } from './AdminLayout';
@@ -379,7 +380,7 @@ const OrderDetail = () => {
                 <div key={idx} className="px-6 py-4 flex items-center gap-4">
                   <div className="w-16 h-16 rounded-lg overflow-hidden bg-gray-100 border border-gray-200 shrink-0">
                     {item.image || item.product?.images?.[0] ? (
-                      <img src={item.image || item.product?.images?.[0]} alt={item.name || item.product?.name} className="w-full h-full object-cover" />
+                      <img src={optimizedImageUrl(item.image || item.product?.images?.[0], { width: 240 })} alt={item.name || item.product?.name} className="w-full h-full object-cover" />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center">
                         <svg className="w-6 h-6 text-gray-300" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">

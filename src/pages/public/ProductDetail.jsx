@@ -271,8 +271,9 @@ export default function ProductDetail() {
             <div className="softy-product-photo relative aspect-[3/4] rounded-2xl overflow-hidden bg-white border border-charcoal/10 group">
               <img
                 src={optimizedImageUrl(images[selectedImage] || images[0], { width: 1000 })}
-                srcSet={optimizedImageSrcSet(images[selectedImage] || images[0], [560, 800, 1000])}
-                sizes="(max-width: 1024px) 100vw, 50vw"
+                srcSet={optimizedImageSrcSet(images[selectedImage] || images[0], [560, 1000, 1440])}
+                sizes="(max-width: 1023px) calc(100vw - 32px), (max-width: 1280px) 47vw, 610px"
+                fetchPriority="high"
                 alt={product.name}
                 className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
               />

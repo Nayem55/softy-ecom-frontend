@@ -1,3 +1,4 @@
+import { optimizedImageUrl } from '../../utils/imageUrl'
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { adminAPI } from './AdminLayout';
@@ -315,7 +316,7 @@ export default function AdminBulkProducts() {
                             className="w-4 h-4 rounded border-gray-300 text-rose-600 focus:ring-rose-500"
                           />
                           <div className="w-12 h-14 rounded-lg bg-gray-100 overflow-hidden border border-gray-200">
-                            {product.images?.[0] && <img src={product.images[0]} alt={product.name} className="w-full h-full object-cover" />}
+                            {product.images?.[0] && <img src={optimizedImageUrl(product.images[0], { width: 240 })} alt={product.name} className="w-full h-full object-cover" />}
                           </div>
                           <div className="min-w-0">
                             <a

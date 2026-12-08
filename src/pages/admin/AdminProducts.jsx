@@ -1,3 +1,4 @@
+import { optimizedImageUrl } from '../../utils/imageUrl'
 import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { useAdminAuth, adminAPI } from './AdminLayout';
@@ -526,7 +527,7 @@ const AdminProducts = () => {
                           <div className="w-12 h-12 rounded-lg overflow-hidden bg-gray-100 shrink-0 border border-gray-200">
                             {product.images?.[0] ? (
                               <img
-                                src={product.images[0]}
+                                src={optimizedImageUrl(product.images[0], { width: 240 })}
                                 alt={product.name}
                                 className="w-full h-full object-cover"
                               />

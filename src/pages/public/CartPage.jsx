@@ -1,3 +1,4 @@
+import { optimizedImageUrl } from '../../utils/imageUrl'
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../../context/CartContext';
@@ -270,7 +271,7 @@ export default function CartPage() {
               >
                 {item.productData?.images?.[0] && (
                   <img
-                    src={item.productData.images[0]}
+                    src={optimizedImageUrl(item.productData.images[0], { width: 240 })}
                     alt=""
                     className="w-full h-full object-cover"
                   />

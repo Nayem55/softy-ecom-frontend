@@ -1,3 +1,4 @@
+import { optimizedImageUrl } from '../../utils/imageUrl'
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '../../context/CartContext';
@@ -517,7 +518,7 @@ export default function Checkout() {
                   <div className="w-14 h-16 bg-blush rounded overflow-hidden flex-shrink-0">
                     {i.productData?.images?.[0] && (
                       <img
-                        src={i.productData.images[0]}
+                        src={optimizedImageUrl(i.productData.images[0], { width: 240 })}
                         alt=""
                         className="w-full h-full object-cover"
                       />

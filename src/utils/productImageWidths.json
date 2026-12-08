@@ -1,0 +1,786 @@
+{
+  "/products/fresh-daily/acne-control-soap.jpg": [
+    240,
+    560,
+    590
+  ],
+  "/products/fresh-daily/bakhoor-air-freshener.jpg": [
+    240,
+    560
+  ],
+  "/products/fresh-daily/fresh-daily-acne-control-soap/image-1.jpg": [
+    240,
+    560,
+    590
+  ],
+  "/products/fresh-daily/fresh-daily-acne-control-soap/image-2.jpg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-acne-control-soap/image-3.jpg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-acne-control-soap/image-4.jpg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-aqua-mist-pocket-perfume/image-1.jpeg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-aqua-mist-pocket-perfume/image-2.jpeg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-aqua-mist-pocket-perfume/image-3.jpeg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-aqua-mist-pocket-perfume/image-4.jpeg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-bakhoor-anti-tobacco/image-1.jpg": [
+    240,
+    560
+  ],
+  "/products/fresh-daily/fresh-daily-bakhoor-anti-tobacco/image-2.jpg": [
+    240,
+    560
+  ],
+  "/products/fresh-daily/fresh-daily-bakhoor-anti-tobacco/image-3.jpg": [
+    240,
+    560
+  ],
+  "/products/fresh-daily/fresh-daily-bakhoor-anti-tobacco/image-4.jpg": [
+    240,
+    560,
+    1000,
+    1024
+  ],
+  "/products/fresh-daily/fresh-daily-bold-spark-pocket-perfume/image-1.jpeg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-bold-spark-pocket-perfume/image-2.jpeg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-bold-spark-pocket-perfume/image-3.jpeg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-bold-spark-pocket-perfume/image-4.jpeg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-cool-fresh-no-gas-body-perfume/image-1.jpeg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-cool-fresh-no-gas-body-perfume/image-2.jpg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-cool-fresh-no-gas-body-perfume/image-3.png": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-cool-fresh-no-gas-body-perfume/image-4.jpeg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-cool-fresh-no-gas-body-perfume/image-5.jpeg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-cool-fresh-no-gas-body-perfume/image-6.jpeg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-cool-fresh-no-gas-body-perfume/image-7.jpeg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-cool-fresh-perfume/image-1.jpeg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-cool-fresh-perfume/image-2.png": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-cool-fresh-perfume/image-3.jpeg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-cool-fresh-perfume/image-4.jpeg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-cool-fresh-perfume/image-5.jpeg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-cool-fresh-perfume/image-6.jpeg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-cool-fresh-perfume/image-7.jpeg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-cool-fresh-pocket-perfume/image-1.jpeg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-cool-fresh-pocket-perfume/image-2.jpeg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-cool-fresh-pocket-perfume/image-3.jpeg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-cool-fresh-pocket-perfume/image-4.jpeg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-flare-no-gas-body-perfume/image-1.jpg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-flare-no-gas-body-perfume/image-2.jpeg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-flare-no-gas-body-perfume/image-3.jpeg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-flare-no-gas-body-perfume/image-4.jpeg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-flare-no-gas-body-perfume/image-5.jpeg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-flare-no-gas-body-perfume/image-6.jpeg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-flare-no-gas-body-perfume/image-7.png": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-flare-perfume/image-1.jpeg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-flare-perfume/image-10.jpeg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-flare-perfume/image-2.png": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-flare-perfume/image-3.jpeg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-flare-perfume/image-4.jpeg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-flare-perfume/image-5.jpeg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-flare-perfume/image-6.jpeg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-flare-perfume/image-7.jpeg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-flare-perfume/image-8.jpeg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-flare-perfume/image-9.jpeg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-flare-pocket-perfume/image-1.jpeg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-flare-pocket-perfume/image-2.jpeg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-flare-pocket-perfume/image-3.jpeg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-flare-pocket-perfume/image-4.jpeg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-flora-mist-no-gas-body-perfume/image-1.jpeg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-flora-mist-no-gas-body-perfume/image-2.jpg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-flora-mist-no-gas-body-perfume/image-3.png": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-flora-mist-no-gas-body-perfume/image-4.jpeg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-flora-mist-no-gas-body-perfume/image-5.jpeg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-flora-mist-no-gas-body-perfume/image-6.jpeg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-flora-mist-no-gas-body-perfume/image-7.jpeg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-flora-mist-no-gas-body-perfume/image-8.jpeg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-jasmine-bliss-air-freshener/image-1.jpg": [
+    240
+  ],
+  "/products/fresh-daily/fresh-daily-jasmine-bliss-air-freshener/image-2.jpg": [
+    240,
+    560,
+    1000,
+    1024
+  ],
+  "/products/fresh-daily/fresh-daily-jasmine-bliss-air-freshener/image-3.jpg": [
+    240,
+    560,
+    1000,
+    1024
+  ],
+  "/products/fresh-daily/fresh-daily-jasmine-bliss-air-freshener/image-4.jpg": [
+    240,
+    560,
+    1000,
+    1024
+  ],
+  "/products/fresh-daily/fresh-daily-kojic-acid-soap/image-1.jpg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-kojic-acid-soap/image-2.jpg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-kojic-acid-soap/image-3.jpg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-kojic-acid-soap/image-4.jpg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-lavender-touch-air-freshener/image-1.jpg": [
+    240,
+    560
+  ],
+  "/products/fresh-daily/fresh-daily-lavender-touch-air-freshener/image-2.jpg": [
+    240,
+    560
+  ],
+  "/products/fresh-daily/fresh-daily-lavender-touch-air-freshener/image-3.jpg": [
+    240,
+    560
+  ],
+  "/products/fresh-daily/fresh-daily-lavender-touch-air-freshener/image-4.jpg": [
+    240,
+    560
+  ],
+  "/products/fresh-daily/fresh-daily-lemon-zest-air-freshener/image-1.jpg": [
+    240,
+    560,
+    1000,
+    1024
+  ],
+  "/products/fresh-daily/fresh-daily-lemon-zest-air-freshener/image-2.jpg": [
+    240,
+    560
+  ],
+  "/products/fresh-daily/fresh-daily-lemon-zest-air-freshener/image-3.jpg": [
+    240,
+    560
+  ],
+  "/products/fresh-daily/fresh-daily-lemon-zest-air-freshener/image-4.jpg": [
+    240,
+    560,
+    1000,
+    1024
+  ],
+  "/products/fresh-daily/fresh-daily-lovely-touch-no-gas-body-perfume/image-1.jpeg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-lovely-touch-no-gas-body-perfume/image-2.jpg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-lovely-touch-no-gas-body-perfume/image-3.png": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-lovely-touch-no-gas-body-perfume/image-4.jpeg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-lovely-touch-no-gas-body-perfume/image-5.jpg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-lovely-touch-no-gas-body-perfume/image-6.jpeg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/fresh-daily-lovely-touch-no-gas-body-perfume/image-7.jpeg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/jasmine-air-freshener.jpg": [
+    240,
+    560
+  ],
+  "/products/fresh-daily/kojic-acid-soap.jpg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/fresh-daily/lavender-air-freshener.jpg": [
+    240,
+    560
+  ],
+  "/products/fresh-daily/lemon-air-freshener.jpg": [
+    240,
+    560,
+    590
+  ],
+  "/products/softyy/acne-serum.jpg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/softyy/cover.jpg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/softyy/lemon-face-wash.jpg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/softyy/milk-face-wash.jpg": [
+    240,
+    560
+  ],
+  "/products/softyy/milk-soothing-gel.jpg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/softyy/papaya-face-wash.jpg": [
+    240,
+    560
+  ],
+  "/products/softyy/salicylic-face-wash.jpg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/softyy/softyy-acne-control-face-serum/image-1.jpg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/softyy/softyy-acne-control-face-serum/image-2.jpg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/softyy/softyy-acne-control-face-serum/image-3.jpg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/softyy/softyy-acne-control-face-serum/image-4.jpg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/softyy/softyy-aloe-vera-soothing-gel/image-1.jpg": [
+    240,
+    560
+  ],
+  "/products/softyy/softyy-aloe-vera-soothing-gel/image-2.jpg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/softyy/softyy-aloe-vera-soothing-gel/image-3.jpg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/softyy/softyy-aloe-vera-soothing-gel/image-4.jpg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/softyy/softyy-charcoal-force-men-face-wash/image-1.jpg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/softyy/softyy-charcoal-force-men-face-wash/image-2.jpg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/softyy/softyy-charcoal-force-men-face-wash/image-3.jpg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/softyy/softyy-gentleman-men-face-wash/image-1.jpg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/softyy/softyy-gentleman-men-face-wash/image-2.jpg": [
+    240,
+    560,
+    590
+  ],
+  "/products/softyy/softyy-gentleman-men-face-wash/image-3.jpg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/softyy/softyy-lemon-face-wash/image-1.jpg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/softyy/softyy-lemon-face-wash/image-2.jpg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/softyy/softyy-lemon-face-wash/image-3.jpg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/softyy/softyy-lemon-face-wash/image-4.jpg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/softyy/softyy-milk-expert-face-wash/image-1.jpg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/softyy/softyy-milk-expert-face-wash/image-2.jpg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/softyy/softyy-milk-expert-face-wash/image-3.jpg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/softyy/softyy-milk-expert-face-wash/image-4.jpg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/softyy/softyy-milk-soothing-gel/image-1.jpg": [
+    240,
+    560,
+    590
+  ],
+  "/products/softyy/softyy-milk-soothing-gel/image-2.jpg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/softyy/softyy-milk-soothing-gel/image-3.jpg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/softyy/softyy-milk-soothing-gel/image-4.jpg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/softyy/softyy-papaya-face-wash/image-1.jpg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/softyy/softyy-papaya-face-wash/image-2.jpg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/softyy/softyy-papaya-face-wash/image-3.jpg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/softyy/softyy-papaya-face-wash/image-4.jpg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/softyy/softyy-salicylic-acid-face-wash/image-1.jpg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/softyy/softyy-salicylic-acid-face-wash/image-2.jpg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/softyy/softyy-salicylic-acid-face-wash/image-3.jpg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/softyy/softyy-salicylic-acid-face-wash/image-4.jpg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/softyy/softyy-vitamin-c-10-face-serum/image-1.jpg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/softyy/softyy-vitamin-c-10-face-serum/image-2.jpg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/softyy/softyy-vitamin-c-10-face-serum/image-3.jpg": [
+    240,
+    560,
+    1000,
+    1440
+  ],
+  "/products/softyy/softyy-vitamin-c-10-face-serum/image-4.jpg": [
+    240,
+    560,
+    1000,
+    1440
+  ]
+}

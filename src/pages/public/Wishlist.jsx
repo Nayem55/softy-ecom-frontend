@@ -1,3 +1,4 @@
+import { optimizedImageUrl } from '../../utils/imageUrl'
 import API from '../../api/axios';
 import toast from 'react-hot-toast';
 import { useState, useEffect } from 'react';
@@ -144,7 +145,7 @@ export default function Wishlist() {
                 >
                   {product.images?.[0] || product.image ? (
                     <img
-                      src={product.images?.[0] || product.image}
+                      src={optimizedImageUrl(product.images?.[0] || product.image, { width: 560 })}
                       alt={product.name || 'Product'}
                       className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
