@@ -1,3 +1,4 @@
+import { prepareImageUpload } from '../../utils/prepareImageUpload';
 import { useState, useEffect, useCallback } from 'react';
 import { useAdminAuth, adminAPI } from './AdminLayout';
 import PageHeader from '../../components/common/PageHeader';
@@ -139,7 +140,7 @@ const AdminCategories = () => {
       let image = catForm.imagePreview;
       if (catForm.image) {
         const uploadData = new FormData();
-        uploadData.append('file', catForm.image);
+        uploadData.append('file', await prepareImageUpload(catForm.image));
         const uploadRes = await adminAPI.post('/upload', uploadData, { headers: { 'Content-Type': 'multipart/form-data' } });
         image = uploadRes.data.url;
       }

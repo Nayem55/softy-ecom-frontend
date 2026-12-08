@@ -1,3 +1,4 @@
+import { prepareImageUpload } from '../../utils/prepareImageUpload';
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAdminAuth, adminAPI } from './AdminLayout';
@@ -325,7 +326,7 @@ const ProductForm = () => {
     try {
       for (const file of files) {
         const uploadFormData = new FormData();
-        uploadFormData.append('file', file);
+        uploadFormData.append('file', await prepareImageUpload(file));
 
         const response = await adminAPI.post('/upload', uploadFormData, {
           headers: { 'Content-Type': 'multipart/form-data' },

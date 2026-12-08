@@ -1,3 +1,4 @@
+import { prepareImageUpload } from '../../utils/prepareImageUpload';
 import { useState, useEffect } from 'react';
 import { adminAPI, useAdminAuth } from './AdminLayout';
 import toast from 'react-hot-toast';
@@ -104,7 +105,7 @@ export default function AdminSettings() {
     setUploading(field);
     try {
       const fd = new FormData();
-      fd.append('file', file);
+      fd.append('file', await prepareImageUpload(file));
       const res = await adminAPI.post('/upload', fd, { headers: { 'Content-Type': 'multipart/form-data' } });
       handleChange(field, res.data.url);
       toast.success('Image uploaded!');
@@ -188,13 +189,10 @@ export default function AdminSettings() {
         <p className="text-xs text-charcoal/50 mt-1">This text scrolls in the top bar on the storefront.</p>
       </Section>
       <Section title="Marketing & Integrations" id="integrations" expanded={expanded} onToggle={toggle}>
-        <p className="text-xs text-charcoal/50 italic mb-5">Connect tracking and image services from the admin panel. Changes take effect after saving.</p>
+        <p className="text-xs text-charcoal/50 italic mb-5">Manage storefront tracking from the admin panel. Changes take effect after saving.</p>
         <div className="border-b border-line pb-5 mb-5"><Toggle label="Enable Google Analytics" path="integrations.googleAnalytics.enabled" settings={settings} onChange={handleChange} description="Tracks storefront visits and route changes." /><Field label="Measurement ID" path="integrations.googleAnalytics.measurementId" settings={settings} onChange={handleChange} placeholder="G-XXXXXXXXXX" /></div>
         <div className="border-b border-line pb-5 mb-5"><Toggle label="Enable Facebook Pixel" path="integrations.facebookPixel.enabled" settings={settings} onChange={handleChange} description="Tracks page views for Meta advertising." /><Field label="Pixel ID" path="integrations.facebookPixel.pixelId" settings={settings} onChange={handleChange} placeholder="123456789012345" /></div>
-        <Toggle label="Enable Cloudinary uploads" path="integrations.cloudinary.enabled" settings={settings} onChange={handleChange} description="Uses the configured Cloudinary account for admin uploads." />
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4"><Field label="Cloud name" path="integrations.cloudinary.cloudName" settings={settings} onChange={handleChange} placeholder="your-cloud-name" /><Field label="Upload preset" path="integrations.cloudinary.uploadPreset" settings={settings} onChange={handleChange} placeholder="your-upload-preset" /></div>
-        <Field label="Folder" path="integrations.cloudinary.folder" settings={settings} onChange={handleChange} placeholder="softy-ecommerce" />
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4"><Field label="API key" path="integrations.cloudinary.apiKey" settings={settings} onChange={handleChange} placeholder={settings.integrations?.cloudinary?.credentialsConfigured ? "Saved securely - leave blank to keep" : "Your Cloudinary API key"} /><Field label="API secret" path="integrations.cloudinary.apiSecret" settings={settings} onChange={handleChange} type="password" placeholder={settings.integrations?.cloudinary?.credentialsConfigured ? "Saved securely - leave blank to keep" : "Your Cloudinary API secret"} /></div><p className="text-xs text-charcoal/50 mt-1">Cloudinary credentials are encrypted before storage and never returned to the browser.</p>
+        <p className="text-sm text-charcoal/70">New image uploads are stored and served by Softyy.</p>
       </Section>
       <Section title="Order confirmation email" id="email" expanded={expanded} onToggle={toggle}>
         <p className="text-xs text-charcoal/50 italic mb-5">Customer emails use the email address entered at checkout. Store forwarding sends the same message to your internal address.</p>

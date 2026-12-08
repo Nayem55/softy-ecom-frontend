@@ -1,3 +1,4 @@
+import { prepareImageUpload } from '../../utils/prepareImageUpload';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useAdminAuth, adminAPI } from './AdminLayout';
 import toast from 'react-hot-toast';
@@ -140,7 +141,7 @@ const BannerForm = ({ initial, onSubmit, onCancel, loading }) => {
 
   const uploadImage = async (file) => {
     const fd = new FormData();
-    fd.append('file', file);
+    fd.append('file', await prepareImageUpload(file));
     fd.append('uploadType', 'banner');
     const upRes = await adminAPI.post('/upload', fd, {
       headers: { 'Content-Type': 'multipart/form-data' },
@@ -196,7 +197,7 @@ const BannerForm = ({ initial, onSubmit, onCancel, loading }) => {
                 onClick={() => fileRef.current?.click()}>
                 Choose Image
               </button>
-              <p style={{ fontSize: 12, color: '#9ca3af', marginTop: 6 }}>Recommended 1920 x 820 px. JPG, PNG or WebP. Max 5 MB.</p>
+              <p style={{ fontSize: 12, color: '#9ca3af', marginTop: 6 }}>Recommended 1920 x 820 px. JPG, PNG or WebP. Large images are resized automatically.</p>
               <input value={form.image || ''} onChange={(e) => handleImageLink(e.target.value)} placeholder="Or paste desktop image URL: https://..." style={{ ...inputStyle, marginTop: 10 }} />
             </div>
           </div>

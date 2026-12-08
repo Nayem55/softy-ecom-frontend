@@ -1,3 +1,4 @@
+import { prepareImageUpload } from '../../utils/prepareImageUpload';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import toast from 'react-hot-toast';
 import { useAdminAuth, adminAPI } from './AdminLayout';
@@ -118,7 +119,7 @@ const BrandForm = ({ initial, onSubmit, onCancel, loading }) => {
       if (logoFile) {
         setUploading(true);
         const fd = new FormData();
-        fd.append('file', logoFile);
+        fd.append('file', await prepareImageUpload(logoFile));
         const upRes = await adminAPI.post('/upload', fd, {
           headers: { 'Content-Type': 'multipart/form-data' },
         });
