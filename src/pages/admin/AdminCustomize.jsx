@@ -261,7 +261,9 @@ export default function AdminCustomize() {
                 <p className="mt-1 text-sm text-charcoal/70">Turn on Promotion above to publish it. Leave the button text blank to hide the button.</p>
                 <div className="mt-4 grid gap-4 sm:grid-cols-2">
                   {PROMO_FIELDS.map(({ key, label, maxLength, multiline, placeholder }) => {
+                    const id = `promo-${key}`;
                     const props = {
+                      id,
                       value: promoContentDraft[key] ?? savedPromoContent[key] ?? '',
                       onChange: (event) => {
                         const text = event.target.value;
@@ -273,10 +275,10 @@ export default function AdminCustomize() {
                       className: 'mt-2 w-full rounded-lg border border-line px-3 py-2.5 text-sm font-normal',
                     };
                     return (
-                      <label key={key} className={`block text-sm font-semibold text-charcoal${multiline ? ' sm:col-span-2' : ''}`}>
-                        {label}
+                      <div key={key} className={multiline ? 'sm:col-span-2' : ''}>
+                        <label htmlFor={id} className="block text-sm font-semibold text-charcoal">{label}</label>
                         {multiline ? <textarea rows={3} {...props} /> : <input {...props} />}
-                      </label>
+                      </div>
                     );
                   })}
                 </div>
