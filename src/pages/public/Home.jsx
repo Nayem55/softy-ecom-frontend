@@ -6,7 +6,7 @@ import ProductCard from '../../components/common/ProductCard'
 import SEO from '../../components/common/SEO'
 import HeroSlider from '../../components/home/HeroSlider'
 import { catalogItems } from '../../data/apiCatalog'
-import { PRODUCT_SECTIONS, PROMO_DEFAULTS } from '../../data/homeSections'
+import { distributeHomepageProducts, HOME_PRODUCTS_PER_SECTION, PRODUCT_SECTIONS, PROMO_DEFAULTS } from '../../data/homeSections'
 import { optimizedImageUrl } from '../../utils/imageUrl'
 
 export default function Home() {
@@ -21,15 +21,16 @@ export default function Home() {
       if ([settings, categories, banners].every(result => result.status === 'rejected')) { setStatus('error'); return }
       const siteSettings = settings.status === 'fulfilled' ? settings.value.data.settings || {} : {}
       const enabledSections = PRODUCT_SECTIONS.filter(({ key }) => siteSettings.homeSections?.[key] !== false)
-      const productResults = await Promise.allSettled(enabledSections.map(({ flag }) => API.get('/products', { params: { [flag]: true, limit: 4 } })))
+      const candidateLimit = HOME_PRODUCTS_PER_SECTION * enabledSections.length
+      const productResults = await Promise.allSettled(enabledSections.map(({ flag }) => API.get('/products', { params: { [flag]: true, limit: candidateLimit } })))
       if (!active) return
       setState({
         settings: siteSettings,
-        productSections: enabledSections.flatMap((section, index) => {
+        productSections: distributeHomepageProducts(enabledSections.flatMap((section, index) => {
           const result = productResults[index]
           const products = result.status === 'fulfilled' ? catalogItems(result.value.data, 'products') : null
           return products?.length ? [{ ...section, products }] : []
-        }),
+        })),
         categories: categories.status === 'fulfilled' ? catalogItems(categories.value.data, 'categories') || [] : [],
         banners: banners.status === 'fulfilled' ? (catalogItems(banners.value.data, 'banners') || []).filter(banner => banner?.image) : [],
       })
