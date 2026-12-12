@@ -78,8 +78,8 @@ body,button,input,textarea,select { font-family:"Manrope",Arial,sans-serif; }
 .softy-needs-intro p { margin:0; color:#6b5b6d; font-size:14px; line-height:1.65; }
 .softy-needs-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(1rem,2vw,2rem); }
 .softy-need { min-width:0; color:var(--softy-ink); }
-.softy-need-art { position:relative; aspect-ratio:1; overflow:hidden; padding:12px; background:#fff7f9; border:1px solid #f1e4ea; border-radius:50%; box-shadow:0 14px 28px rgb(100 61 95 / 8%); transition:transform .25s ease,box-shadow .25s ease; }
-.softy-need-art img { width:100%; height:100%; border-radius:50%; object-fit:cover; }
+.softy-need-art { position:relative; aspect-ratio:1; overflow:hidden; padding:12px; background:#fff7f9; border:1px solid #f1e4ea; box-shadow:0 14px 28px rgb(100 61 95 / 8%); transition:transform .25s ease,box-shadow .25s ease; }
+.softy-need-art img { width:100%; height:100%; object-fit:cover; }
 .softy-need-art span { position:absolute; top:14px; left:16px; display:grid; width:30px; height:30px; place-items:center; border-radius:50%; background:rgb(255 253 253 / 94%); color:var(--softy-plum); font-size:10px; font-weight:800; }
 .softy-need-copy { padding:1.05rem .35rem .25rem; }
 .softy-need small { color:var(--softy-pink); font-size:10px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
