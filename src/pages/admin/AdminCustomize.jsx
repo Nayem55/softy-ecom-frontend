@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { adminAPI } from './AdminLayout';
 import { LoadingSpinner } from '../../components/common/LoadingSpinner';
+import { HOME_SECTIONS } from '../../data/homeSections';
 
 const DEFAULT_HEADER_MENU = { enabled: true, label: 'Categories', showEmptyCategories: true };
 const DEFAULT_BRAND_MENU = { enabled: true, label: 'Brands' };
@@ -14,6 +15,7 @@ const PRESET_LINKS = [
 ];
 
 const tabs = [
+  { id: 'homepage', label: 'Homepage' },
   { id: 'header', label: 'Header' },
   { id: 'footer', label: 'Footer' },
   { id: 'pages', label: 'Pages' },
@@ -21,7 +23,7 @@ const tabs = [
 ];
 
 export default function AdminCustomize() {
-  const [activeTab, setActiveTab] = useState('header');
+  const [activeTab, setActiveTab] = useState('homepage');
   const [settings, setSettings] = useState({ navLinks: [], headerCategoryMenu: DEFAULT_HEADER_MENU, headerBrandMenu: DEFAULT_BRAND_MENU, shippingSettings: DEFAULT_SHIPPING_SETTINGS });
   const [categories, setCategories] = useState([]);
   const [subcategories, setSubcategories] = useState([]);
@@ -29,6 +31,8 @@ export default function AdminCustomize() {
   const [pages, setPages] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [homeChanges, setHomeChanges] = useState({});
 
   useEffect(() => {
     Promise.all([
@@ -52,7 +56,10 @@ export default function AdminCustomize() {
         setBrands(brandsRes.data.brands || brandsRes.data || []);
         setPages(pagesRes.data.pages || []);
       })
-      .catch(() => toast.error('Failed to load customize options.'))
+      .catch(() => {
+        setLoadFailed(true);
+        toast.error('Failed to load customize options.');
+      })
       .finally(() => setLoading(false));
   }, []);
 
@@ -100,8 +107,16 @@ export default function AdminCustomize() {
   const saveCustomize = async () => {
     setSaving(true);
     try {
+      if (activeTab === 'homepage') {
+        const { data } = await adminAPI.put('/admin/settings/home-sections', homeChanges);
+        updateSetting('homeSections', data.homeSections);
+        setHomeChanges({});
+        toast.success('Homepage sections saved.');
+        return;
+      }
+      const { homeSections, ...otherSettings } = settings;
       const cleaned = {
-        ...settings,
+        ...otherSettings,
         headerCategoryMenu: {
           ...DEFAULT_HEADER_MENU,
           ...(settings.headerCategoryMenu || {}),
@@ -130,7 +145,7 @@ export default function AdminCustomize() {
           .filter((link) => link.label && link.url),
       };
       await adminAPI.put('/admin/settings', cleaned);
-      setSettings(cleaned);
+      setSettings({ ...cleaned, homeSections });
       toast.success('Customize settings saved.');
     } catch (err) {
       toast.error(err.response?.data?.error || 'Failed to save customize settings.');
@@ -146,10 +161,10 @@ export default function AdminCustomize() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-6">
         <div>
           <h1 className="text-2xl font-bold text-charcoal">Customize</h1>
-          <p className="text-sm text-charcoal/55 mt-1">Control storefront header navigation, footer content, and page visibility from one place.</p>
+          <p className="text-sm text-charcoal/55 mt-1">Manage homepage sections, navigation, footer content, and shipping.</p>
         </div>
-        <button onClick={saveCustomize} disabled={saving} className="inline-flex items-center justify-center rounded-lg bg-oxblood px-6 py-3 text-xs font-bold uppercase tracking-wider text-white hover:bg-oxblood-dark disabled:opacity-50">
-          {saving ? 'Saving...' : 'Save Customize'}
+        <button onClick={saveCustomize} disabled={saving || loadFailed || (activeTab === 'homepage' && !Object.keys(homeChanges).length)} className="inline-flex items-center justify-center rounded-lg bg-oxblood px-6 py-3 text-xs font-bold uppercase tracking-wider text-white hover:bg-oxblood-dark disabled:opacity-50">
+          {saving ? 'Saving...' : activeTab === 'homepage' ? 'Save Homepage' : 'Save Customize'}
         </button>
       </div>
 
@@ -163,6 +178,42 @@ export default function AdminCustomize() {
         </div>
 
         <div className="p-5 sm:p-6">
+          {activeTab === 'homepage' && (
+            <section aria-labelledby="homepage-sections">
+              <h2 id="homepage-sections" className="text-lg font-bold text-charcoal">Homepage sections</h2>
+              <p className="mt-1 text-sm text-charcoal/70">Choose what shoppers see on the homepage. Product sections appear when at least one active product has the matching flag.</p>
+              <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                {HOME_SECTIONS.map(({ key, label, description }) => {
+                  const saved = settings.homeSections?.[key] !== false;
+                  return (
+                    <label key={key} className="flex cursor-pointer items-center justify-between gap-4 rounded-lg border border-line p-4">
+                      <span>
+                        <span className="block text-sm font-semibold text-charcoal">{label}</span>
+                        {description && <span className="mt-1 block text-xs text-charcoal/70">{description}</span>}
+                      </span>
+                      <input
+                        type="checkbox"
+                        role="switch"
+                        aria-label={label}
+                        checked={homeChanges[key] ?? saved}
+                        disabled={loading || saving || loadFailed}
+                        onChange={(e) => {
+                          const enabled = e.target.checked;
+                          setHomeChanges((prev) => {
+                            const next = { ...prev, [key]: enabled };
+                            if (enabled === saved) delete next[key];
+                            return next;
+                          });
+                        }}
+                        className="peer sr-only"
+                      />
+                      <span aria-hidden="true" className="relative h-6 w-11 shrink-0 rounded-full bg-slate-500 transition-colors before:absolute before:top-1 before:left-1 before:size-4 before:rounded-full before:bg-white before:transition-transform peer-checked:bg-oxblood peer-checked:before:translate-x-5 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-oxblood" />
+                    </label>
+                  );
+                })}
+              </div>
+            </section>
+          )}
           {activeTab === 'header' && (
             <div className="space-y-6">
               <section className="rounded-lg border border-line p-5">

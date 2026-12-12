@@ -4,14 +4,28 @@ import API from '../../api/axios'
 import ProductCard from '../../components/common/ProductCard'
 import SEO from '../../components/common/SEO'
 import { catalogItems } from '../../data/apiCatalog'
+import { PRODUCT_SECTIONS } from '../../data/homeSections'
 
 export default function Shop() {
   const [params, setParams] = useSearchParams(); const [products, setProducts] = useState([]); const [categories, setCategories] = useState([]); const [status, setStatus] = useState('loading')
-  const selected = params.get('category') || ''; const selectedBrand = params.get('brand') || ''; const query = params.get('search') || ''; const best = params.get('isBestSeller') === 'true'
+  const selected = params.get('category') || ''; const selectedBrand = params.get('brand') || ''; const query = params.get('search') || ''
+  const flagQuery = PRODUCT_SECTIONS.filter(({ flag }) => params.get(flag) === 'true').map(({ flag }) => `${flag}=true`).join('&')
   useEffect(() => {
-    API.get('/products?limit=100')
-      .then(({ data }) => { const items = catalogItems(data, 'products'); if (!items) throw new Error('Invalid product response'); setProducts(items); setStatus('ready') })
-      .catch(() => setStatus('error'))
+    const controller = new AbortController()
+    const loadPage = page => API.get(`/products?limit=100&page=${page}${flagQuery ? `&${flagQuery}` : ''}`, { signal: controller.signal })
+    setStatus('loading')
+    loadPage(1).then(async ({ data }) => {
+      const pages = flagQuery ? Number(data.pages) || 1 : 1
+      const remaining = await Promise.all(Array.from({ length: pages - 1 }, (_, index) => loadPage(index + 2)))
+      const catalog = [data, ...remaining.map(response => response.data)].map(result => catalogItems(result, 'products'))
+      if (catalog.some(items => !items)) throw new Error('Invalid product response')
+      if (controller.signal.aborted) return
+      setProducts(catalog.flat())
+      setStatus('ready')
+    }).catch(() => { if (!controller.signal.aborted) setStatus('error') })
+    return () => controller.abort()
+  }, [flagQuery])
+  useEffect(() => {
     API.get('/categories')
       .then(({ data }) => setCategories(catalogItems(data, 'categories') || []))
       .catch(() => {})
@@ -22,14 +36,14 @@ export default function Shop() {
     const matchesCategory = (product) => {
       if (!selected) return true
       const productKeys = [product.category, ...(product.categories || [])]
-        .flatMap((category) => typeof category === 'object' ? [category._id, category.slug] : [category])
+        .flatMap((category) => typeof category === 'object' ? [category?._id, category?.slug] : [category])
         .filter(Boolean)
         .map(String)
       return productKeys.some((key) => selectedKeys.has(key))
     }
     const matchesBrand = (product) => !selectedBrand || [product.brand?._id, product.brand?.slug, product.brand].filter(Boolean).map(String).includes(selectedBrand)
-    return products.filter((product) => matchesCategory(product) && matchesBrand(product) && (!best || product.isBestSeller) && (!query || `${product.name} ${product.description} ${(product.concerns || []).join(' ')}`.toLowerCase().includes(query.toLowerCase())))
-  }, [products, selected, selectedBrand, selectedCategory, best, query])
+    return products.filter((product) => matchesCategory(product) && matchesBrand(product) && (!query || `${product.name} ${product.description} ${(product.concerns || []).join(' ')}`.toLowerCase().includes(query.toLowerCase())))
+  }, [products, selected, selectedBrand, selectedCategory, query])
   const choose = (slug) => {
     const next = new URLSearchParams(params)
     if (slug) next.set('category', slug)

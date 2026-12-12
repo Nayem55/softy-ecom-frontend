@@ -504,7 +504,7 @@ const ProductForm = () => {
           'Category & Brand: Add one or more category rows. Subcategories stay linked to their parent category automatically.',
           'Tags: Add comma-separated keywords (e.g., summer, casual) to improve searchability.',
           'Images: Upload up to 6 images. The first image becomes the main product photo.',
-          'Product Flags: Toggle Trending, Featured, Best Seller, or New Arrival badges.',
+          'Product flags place this item in matching homepage sections. Manage section visibility under Customize → Homepage.',
         ]}
       />
 
@@ -968,10 +968,10 @@ const ProductForm = () => {
           <h2 className="text-lg font-semibold text-gray-900 mb-4">Product Flags</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {[
-              { name: 'isFeatured', label: 'Featured Product', desc: 'Show in featured section' },
-              { name: 'isTrending', label: 'Trending Now', desc: 'Show in homepage Trending Now section' },
-              { name: 'isBestSeller', label: 'Best Seller', desc: 'Mark as best selling product' },
-              { name: 'isNew', label: 'New Arrival', desc: 'Show as new product' },
+              { name: 'isFeatured', label: 'Featured Product', desc: 'Include in Featured Products' },
+              { name: 'isTrending', label: 'Trending Now', desc: 'Include in Trending Now' },
+              { name: 'isBestSeller', label: 'Best Seller', desc: 'Include in Best Sellers' },
+              { name: 'isNew', label: 'New Arrival', desc: 'Include in New Arrivals' },
             ].map((toggle) => (
               <label
                 key={toggle.name}
