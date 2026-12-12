@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import { adminAPI } from './AdminLayout';
 import { LoadingSpinner } from '../../components/common/LoadingSpinner';
 import { HOME_SECTIONS } from '../../data/homeSections';
+import { prepareImageUpload } from '../../utils/prepareImageUpload';
 
 const DEFAULT_HEADER_MENU = { enabled: true, label: 'Categories', showEmptyCategories: true };
 const DEFAULT_BRAND_MENU = { enabled: true, label: 'Brands' };
@@ -33,6 +34,10 @@ export default function AdminCustomize() {
   const [saving, setSaving] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
   const [homeChanges, setHomeChanges] = useState({});
+  const [promoImageDraft, setPromoImageDraft] = useState(null);
+  const [uploadingPromo, setUploadingPromo] = useState(false);
+  const promoImage = promoImageDraft ?? settings.promo?.image ?? '';
+  const promoImageChanged = promoImage.trim() !== (settings.promo?.image || '');
 
   useEffect(() => {
     Promise.all([
@@ -104,17 +109,40 @@ export default function AdminCustomize() {
     updateNavLinks(next);
   };
 
+  const uploadPromoImage = async (event) => {
+    const file = event.target.files[0];
+    event.target.value = '';
+    if (!file) return;
+    setUploadingPromo(true);
+    try {
+      const form = new FormData();
+      form.append('file', await prepareImageUpload(file));
+      form.append('uploadType', 'banner');
+      const { data } = await adminAPI.post('/upload', form);
+      if (!data.url && !data.imageUrl) throw new Error('Missing upload URL');
+      setPromoImageDraft(data.url || data.imageUrl);
+    } catch (err) {
+      toast.error(err.response?.data?.error || 'Failed to upload the promotion image.');
+    } finally {
+      setUploadingPromo(false);
+    }
+  };
+
   const saveCustomize = async () => {
     setSaving(true);
     try {
       if (activeTab === 'homepage') {
-        const { data } = await adminAPI.put('/admin/settings/home-sections', homeChanges);
-        updateSetting('homeSections', data.homeSections);
+        const { data } = await adminAPI.put('/admin/settings/home-sections', {
+          ...homeChanges,
+          ...(promoImageChanged ? { promoImage: promoImage.trim() } : {}),
+        });
+        setSettings((prev) => ({ ...prev, homeSections: data.homeSections, promo: data.promo }));
         setHomeChanges({});
-        toast.success('Homepage sections saved.');
+        setPromoImageDraft(null);
+        toast.success('Homepage settings saved.');
         return;
       }
-      const { homeSections, ...otherSettings } = settings;
+      const { homeSections, promo, ...otherSettings } = settings;
       const cleaned = {
         ...otherSettings,
         headerCategoryMenu: {
@@ -145,7 +173,7 @@ export default function AdminCustomize() {
           .filter((link) => link.label && link.url),
       };
       await adminAPI.put('/admin/settings', cleaned);
-      setSettings({ ...cleaned, homeSections });
+      setSettings({ ...cleaned, homeSections, promo });
       toast.success('Customize settings saved.');
     } catch (err) {
       toast.error(err.response?.data?.error || 'Failed to save customize settings.');
@@ -163,7 +191,7 @@ export default function AdminCustomize() {
           <h1 className="text-2xl font-bold text-charcoal">Customize</h1>
           <p className="text-sm text-charcoal/55 mt-1">Manage homepage sections, navigation, footer content, and shipping.</p>
         </div>
-        <button onClick={saveCustomize} disabled={saving || loadFailed || (activeTab === 'homepage' && !Object.keys(homeChanges).length)} className="inline-flex items-center justify-center rounded-lg bg-oxblood px-6 py-3 text-xs font-bold uppercase tracking-wider text-white hover:bg-oxblood-dark disabled:opacity-50">
+        <button onClick={saveCustomize} disabled={saving || loadFailed || (activeTab === 'homepage' && (uploadingPromo || (!Object.keys(homeChanges).length && !promoImageChanged)))} className="inline-flex items-center justify-center rounded-lg bg-oxblood px-6 py-3 text-xs font-bold uppercase tracking-wider text-white hover:bg-oxblood-dark disabled:opacity-50">
           {saving ? 'Saving...' : activeTab === 'homepage' ? 'Save Homepage' : 'Save Customize'}
         </button>
       </div>
@@ -211,6 +239,17 @@ export default function AdminCustomize() {
                     </label>
                   );
                 })}
+              </div>
+              <div className="mt-6 rounded-lg border border-line p-4 sm:p-5">
+                <h3 className="text-base font-bold text-charcoal">Promotion image</h3>
+                <p className="mt-1 text-sm text-charcoal/70">Upload a photo or paste an image URL. Turn on Promotion above to show it on the homepage.</p>
+                <label className="mt-4 block text-sm font-semibold text-charcoal" htmlFor="promo-image-url">Image URL</label>
+                <input id="promo-image-url" value={promoImage} onChange={(event) => setPromoImageDraft(event.target.value)} disabled={saving || uploadingPromo || loadFailed} placeholder="https://example.com/promotion.jpg" className="mt-2 w-full rounded-lg border border-line px-3 py-2.5 text-sm" />
+                <label className="mt-3 block text-sm font-semibold text-charcoal">
+                  {uploadingPromo ? 'Uploading…' : 'Upload promotion image'}
+                  <input type="file" accept="image/jpeg,image/png,image/webp" onChange={uploadPromoImage} disabled={saving || uploadingPromo || loadFailed} className="mt-2 block w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-oxblood/10 file:px-3 file:py-2 file:text-oxblood" />
+                </label>
+                {promoImage && <img src={promoImage} alt="Promotion preview" className="mt-4 max-h-60 max-w-full rounded object-contain" />}
               </div>
             </section>
           )}

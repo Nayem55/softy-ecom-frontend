@@ -91,6 +91,7 @@ export default function AdminSettings() {
           }))
           .filter((link) => link.label && link.url),
       };
+      delete cleanedSettings.promo;
       const response = await adminAPI.put('/admin/settings', cleanedSettings);
       setSettings(response.data.settings);
       toast.success('All settings saved successfully! Changes are now live on the storefront.');
