@@ -54,8 +54,8 @@ export default function Home() {
     {visibility.trust !== false && <section className="softy-trust-band"><div className="softy-shell softy-trust"><div><Leaf size={22} />Gentle formulas</div><div><Heart size={22} />Made for daily care</div><div><ShieldCheck size={22} />Authentic products</div><div><Truck size={22} />Delivery across Bangladesh</div></div></section>}
     {visibility.shopByNeed !== false && state.categories.length > 0 && <section className="softy-shell softy-section softy-needs">
       <div className="softy-needs-heading"><div><span className="softy-eyebrow">Shop by need</span><h2>Care made for your routine.</h2></div><div className="softy-needs-intro"><p>Build a routine around what your skin needs today, with a few dependable steps that feel easy to keep.</p><Link className="softy-text-link" to="/shop">All products <ArrowRight size={14} /></Link></div></div>
-      <div className="softy-needs-grid">{state.categories.slice(0, 4).map((category, index) => {
-        return <Link className="softy-need" to={`/shop?category=${category.slug || category._id}`} key={category._id}><div className="softy-need-art">{category.image && <img src={optimizedImageUrl(category.image, { width: 560 })} alt="" />}<span>{String(index + 1).padStart(2, '0')}</span></div><div className="softy-need-copy"><h3>{category.name}</h3>{category.description && <p>{category.description}</p>}<span className="softy-need-link">Explore <ArrowRight size={14} /></span></div></Link>
+      <div className="softy-needs-grid">{state.categories.slice(0, 4).map((category) => {
+        return <Link className="softy-need" to={`/shop?category=${category.slug || category._id}`} key={category._id}><div className="softy-need-art">{category.image && <img src={optimizedImageUrl(category.image, { width: 560 })} alt="" />}</div><div className="softy-need-copy"><h3>{category.name}</h3>{category.description && <p>{category.description}</p>}<span className="softy-need-link">Explore <ArrowRight size={14} /></span></div></Link>
       })}</div>
     </section>}
     {state.productSections.map(({ key, flag, label, heading, eyebrow, products }) => (
