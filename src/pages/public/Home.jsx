@@ -70,7 +70,7 @@ export default function Home() {
       </section>
     ))}
     {visibility.promo !== false && promo.image && (
-      <section className="softy-shell softy-section pt-0" aria-label="Promotion">
+      <section className="softy-shell softy-section" aria-label="Promotion">
         <div className={`softy-promo${showPromoCopy ? ' softy-promo-with-copy' : ''}`}>
           <img src={optimizedImageUrl(promo.image, { width: 1400, quality: 'auto:good' })} alt={promo.imageAlt || ''} />
           {showPromoCopy && <div className="softy-promo-copy">

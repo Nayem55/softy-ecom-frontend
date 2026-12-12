@@ -71,7 +71,8 @@ body,button,input,textarea,select { font-family:"Manrope",Arial,sans-serif; }
 .softy-text-link { color:var(--softy-plum); }
 .softy-text-link:hover { color:var(--softy-pink); }
 
-.softy-needs { padding-top:88px; }
+.softy-home { --home-section-gap:clamp(32px,4vw,56px); display:flex; flex-direction:column; gap:var(--home-section-gap); padding-bottom:var(--home-section-gap); }
+.softy-home > .softy-section { width:100%; margin-block:0; padding-block:0; }
 .softy-needs-heading { display:flex; align-items:end; justify-content:space-between; gap:3rem; margin-bottom:2.5rem; }
 .softy-needs-heading h2 { margin:.55rem 0 0; }
 .softy-needs-intro { display:grid; gap:.9rem; max-width:390px; }
@@ -182,7 +183,6 @@ body,button,input,textarea,select { font-family:"Manrope",Arial,sans-serif; }
   .softy-section { padding:48px 0; }
   .softy-section h2 { font-size:2.2rem; line-height:1.08; }
   .softy-section-head { align-items:flex-start; gap:14px; margin-bottom:22px; }
-  .softy-needs { padding-top:52px; }
   .softy-needs-heading { gap:12px; margin-bottom:28px; }
   .softy-needs-intro p { font-size:13px; }
   .softy-needs-grid { gap:1.7rem 1rem; }
@@ -218,13 +218,8 @@ body,button,input,textarea,select { font-family:"Manrope",Arial,sans-serif; }
   .softy-mobile-cart { position:relative; display:grid; }
   .softy-mobile-cart b { position:absolute; top:-7px; right:-10px; display:grid; width:15px; height:15px; place-items:center; border-radius:50%; background:var(--softy-pink); color:#fff; font-size:9px; }
   .fixed.bottom-6.right-6 { right:18px; bottom:88px; width:48px; height:48px; }
-  .softy-home { padding-top:0; }
   .softy-home .softy-section.softy-shell { padding-right:var(--softy-mobile-gutter) !important; padding-left:var(--softy-mobile-gutter) !important; }
-  .softy-home .softy-hero { margin-bottom:14px; }
-  .softy-home .softy-trust-band { margin-bottom:10px; background:#fbfcff; border-bottom:1px solid var(--softy-line); }
   .softy-home .softy-trust { width:auto; margin:0; padding:0 var(--softy-mobile-gutter); border:0; border-radius:0; overflow:visible; }
   .softy-home .softy-trust div { padding:13px 7px; }
-  .softy-home .softy-section { padding-top:44px; padding-bottom:44px; }
-  .softy-home .softy-section.pt-0 { padding-top:12px; }
-  .softy-home .softy-promo { margin-top:6px; border-radius:14px; }
+  .softy-home .softy-promo { border-radius:14px; }
 }
