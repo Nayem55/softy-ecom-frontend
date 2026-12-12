@@ -3,12 +3,20 @@ import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { adminAPI } from './AdminLayout';
 import { LoadingSpinner } from '../../components/common/LoadingSpinner';
-import { HOME_SECTIONS } from '../../data/homeSections';
+import { HOME_SECTIONS, PROMO_DEFAULTS } from '../../data/homeSections';
 import { prepareImageUpload } from '../../utils/prepareImageUpload';
 
 const DEFAULT_HEADER_MENU = { enabled: true, label: 'Categories', showEmptyCategories: true };
 const DEFAULT_BRAND_MENU = { enabled: true, label: 'Brands' };
 const DEFAULT_SHIPPING_SETTINGS = { insideDhakaCharge: 60, outsideDhakaCharge: 120, freeShippingEnabled: true, freeShippingMin: 3000 };
+const PROMO_FIELDS = [
+  { key: 'eyebrow', label: 'Small heading', maxLength: 80 },
+  { key: 'title', label: 'Title', maxLength: 120 },
+  { key: 'description', label: 'Description', maxLength: 400, multiline: true },
+  { key: 'buttonText', label: 'Button text', maxLength: 60 },
+  { key: 'buttonLink', label: 'Button link', maxLength: 2048, placeholder: '/shop' },
+  { key: 'imageAlt', label: 'Image alt text', maxLength: 160 },
+];
 const PRESET_LINKS = [
   { label: 'New Arrivals', url: '/shop?isNew=true' },
   { label: 'Trending', url: '/shop?isTrending=true' },
@@ -35,9 +43,15 @@ export default function AdminCustomize() {
   const [loadFailed, setLoadFailed] = useState(false);
   const [homeChanges, setHomeChanges] = useState({});
   const [promoImageDraft, setPromoImageDraft] = useState(null);
+  const [promoContentDraft, setPromoContentDraft] = useState({});
   const [uploadingPromo, setUploadingPromo] = useState(false);
   const promoImage = promoImageDraft ?? settings.promo?.image ?? '';
   const promoImageChanged = promoImage.trim() !== (settings.promo?.image || '');
+  const savedPromoContent = { ...PROMO_DEFAULTS, ...settings.promo };
+  const promoContent = Object.fromEntries(Object.entries(promoContentDraft)
+    .filter(([key, text]) => text.trim() !== (savedPromoContent[key] ?? ''))
+    .map(([key, text]) => [key, text.trim()]));
+  const hasHomepageChanges = Object.keys(homeChanges).length > 0 || promoImageChanged || Object.keys(promoContent).length > 0;
 
   useEffect(() => {
     Promise.all([
@@ -135,10 +149,12 @@ export default function AdminCustomize() {
         const { data } = await adminAPI.put('/admin/settings/home-sections', {
           ...homeChanges,
           ...(promoImageChanged ? { promoImage: promoImage.trim() } : {}),
+          ...(Object.keys(promoContent).length ? { promoContent } : {}),
         });
         setSettings((prev) => ({ ...prev, homeSections: data.homeSections, promo: data.promo }));
         setHomeChanges({});
         setPromoImageDraft(null);
+        setPromoContentDraft({});
         toast.success('Homepage settings saved.');
         return;
       }
@@ -191,7 +207,7 @@ export default function AdminCustomize() {
           <h1 className="text-2xl font-bold text-charcoal">Customize</h1>
           <p className="text-sm text-charcoal/55 mt-1">Manage homepage sections, navigation, footer content, and shipping.</p>
         </div>
-        <button onClick={saveCustomize} disabled={saving || loadFailed || (activeTab === 'homepage' && (uploadingPromo || (!Object.keys(homeChanges).length && !promoImageChanged)))} className="inline-flex items-center justify-center rounded-lg bg-oxblood px-6 py-3 text-xs font-bold uppercase tracking-wider text-white hover:bg-oxblood-dark disabled:opacity-50">
+        <button onClick={saveCustomize} disabled={saving || loadFailed || (activeTab === 'homepage' && (uploadingPromo || !hasHomepageChanges))} className="inline-flex items-center justify-center rounded-lg bg-oxblood px-6 py-3 text-xs font-bold uppercase tracking-wider text-white hover:bg-oxblood-dark disabled:opacity-50">
           {saving ? 'Saving...' : activeTab === 'homepage' ? 'Save Homepage' : 'Save Customize'}
         </button>
       </div>
@@ -241,8 +257,29 @@ export default function AdminCustomize() {
                 })}
               </div>
               <div className="mt-6 rounded-lg border border-line p-4 sm:p-5">
-                <h3 className="text-base font-bold text-charcoal">Promotion image</h3>
-                <p className="mt-1 text-sm text-charcoal/70">Upload a photo or paste an image URL. Turn on Promotion above to show it on the homepage.</p>
+                <h3 className="text-base font-bold text-charcoal">Promotion content</h3>
+                <p className="mt-1 text-sm text-charcoal/70">Turn on Promotion above to publish it. Leave the button text blank to hide the button.</p>
+                <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                  {PROMO_FIELDS.map(({ key, label, maxLength, multiline, placeholder }) => {
+                    const props = {
+                      value: promoContentDraft[key] ?? savedPromoContent[key] ?? '',
+                      onChange: (event) => {
+                        const text = event.target.value;
+                        setPromoContentDraft((prev) => ({ ...prev, [key]: text }));
+                      },
+                      maxLength,
+                      placeholder,
+                      disabled: saving || loadFailed,
+                      className: 'mt-2 w-full rounded-lg border border-line px-3 py-2.5 text-sm font-normal',
+                    };
+                    return (
+                      <label key={key} className={`block text-sm font-semibold text-charcoal${multiline ? ' sm:col-span-2' : ''}`}>
+                        {label}
+                        {multiline ? <textarea rows={3} {...props} /> : <input {...props} />}
+                      </label>
+                    );
+                  })}
+                </div>
                 <label className="mt-4 block text-sm font-semibold text-charcoal" htmlFor="promo-image-url">Image URL</label>
                 <input id="promo-image-url" value={promoImage} onChange={(event) => setPromoImageDraft(event.target.value)} disabled={saving || uploadingPromo || loadFailed} placeholder="https://example.com/promotion.jpg" className="mt-2 w-full rounded-lg border border-line px-3 py-2.5 text-sm" />
                 <label className="mt-3 block text-sm font-semibold text-charcoal">

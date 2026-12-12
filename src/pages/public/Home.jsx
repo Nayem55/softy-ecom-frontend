@@ -6,7 +6,7 @@ import ProductCard from '../../components/common/ProductCard'
 import SEO from '../../components/common/SEO'
 import HeroSlider from '../../components/home/HeroSlider'
 import { catalogItems } from '../../data/apiCatalog'
-import { PRODUCT_SECTIONS } from '../../data/homeSections'
+import { PRODUCT_SECTIONS, PROMO_DEFAULTS } from '../../data/homeSections'
 import { optimizedImageUrl } from '../../utils/imageUrl'
 
 export default function Home() {
@@ -42,7 +42,8 @@ export default function Home() {
   if (status === 'error') return <div className="softy-shell softy-section"><div className="softy-empty"><strong>We can’t load the collection right now.</strong><p>Please refresh the page and try again.</p></div></div>
 
   const hero = state.settings?.homeHero || {}
-  const promo = state.settings?.promo || {}
+  const promo = { ...PROMO_DEFAULTS, ...state.settings?.promo }
+  const showPromoCopy = Boolean(promo.eyebrow || promo.title || promo.description || promo.buttonText)
   const visibility = state.settings?.homeSections || {}
 
   return <div className="softy-home">
@@ -67,6 +68,18 @@ export default function Home() {
         <div className="softy-product-grid">{products.map(product => <ProductCard key={product._id} product={product} />)}</div>
       </section>
     ))}
-    {visibility.promo !== false && promo.image && <section className="softy-shell softy-section pt-0"><div className="softy-promo"><img src={optimizedImageUrl(promo.image, { width: 1000 })} alt="Softy skincare collection" /><div><span className="softy-eyebrow">Gentle care, real results</span><h2>{promo.title}</h2><p>{promo.description}</p><Link className="softy-button" to={promo.buttonLink || '/shop'}>{promo.buttonText || 'Explore products'} <ArrowRight size={17} /></Link></div></div></section>}
+    {visibility.promo !== false && promo.image && (
+      <section className="softy-shell softy-section pt-0" aria-label="Promotion">
+        <div className={`softy-promo${showPromoCopy ? ' softy-promo-with-copy' : ''}`}>
+          <img src={optimizedImageUrl(promo.image, { width: 1400, quality: 'auto:good' })} alt={promo.imageAlt || ''} />
+          {showPromoCopy && <div className="softy-promo-copy">
+            {promo.eyebrow && <span className="softy-eyebrow">{promo.eyebrow}</span>}
+            {promo.title && <h2>{promo.title}</h2>}
+            {promo.description && <p>{promo.description}</p>}
+            {promo.buttonText && <Link className="softy-button" to={promo.buttonLink || '/shop'}>{promo.buttonText} <ArrowRight size={17} /></Link>}
+          </div>}
+        </div>
+      </section>
+    )}
   </div>
 }

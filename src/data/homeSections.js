@@ -12,3 +12,9 @@ export const HOME_SECTIONS = [
   ...PRODUCT_SECTIONS,
   { key: 'promo', label: 'Promotion', description: 'Show the homepage promotion when an image is configured.' },
 ]
+
+export const PROMO_DEFAULTS = {
+  eyebrow: 'Gentle care, real results',
+  buttonText: 'Explore products',
+  buttonLink: '/shop',
+}
