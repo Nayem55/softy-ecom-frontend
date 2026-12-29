@@ -1,3 +1,4 @@
+import { useSiteSettings } from '../../context/SiteSettings'
 import { useState, useEffect, createContext, useContext } from "react";
 import { Outlet, NavLink, useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
@@ -121,6 +122,7 @@ const roleAllows = (role, path) => {
 };
 
 function Sidebar({ open, onClose, role }) {
+  const { settings } = useSiteSettings()
   const location = useLocation();
 
   return (
@@ -144,8 +146,8 @@ function Sidebar({ open, onClose, role }) {
       >
         {/* Logo area */}
         <div className="px-6 py-5 border-b border-white/15">
-          <div className="flex h-12 w-40 items-center justify-center overflow-hidden rounded-lg bg-white px-2.5 py-1.5">
-            <img src="/brand/softyy-logo.png" alt="Softy" className="h-full w-full object-contain" />
+          <div className="flex h-12 w-40 items-center justify-center overflow-hidden rounded-lg px-2.5 py-1.5">
+            <img src={settings.logo || '/brand/softyy-logo.png'} alt="Softy" className="h-full w-full object-contain" />
           </div>
           <p className="text-[#ffd7e5] text-[10px] tracking-[0.25em] uppercase mt-1 font-semibold">
             Admin Panel

@@ -6,6 +6,7 @@ import { Toaster } from 'react-hot-toast'
 import { AuthProvider } from './context/AuthContext'
 import { CartProvider } from './context/CartContext'
 import { WishlistProvider } from './context/WishlistContext'
+import { SiteSettingsProvider } from './context/SiteSettings'
 import App from './App'
 import './index.css'
 import './softy-info.css'
@@ -20,7 +21,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         <AuthProvider>
           <CartProvider>
             <WishlistProvider>
-              <App />
+              <SiteSettingsProvider><App /></SiteSettingsProvider>
               <Toaster position="top-center" toastOptions={{ duration: 3000, style: { background: '#211C19', color: '#F7F2EA', fontSize: '13px', letterSpacing: '0.04em' } }} />
             </WishlistProvider>
           </CartProvider>

@@ -1,3 +1,4 @@
+import { useSiteSettings } from '../../context/SiteSettings'
 import { optimizedImageUrl } from '../../utils/imageUrl'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
@@ -7,6 +8,7 @@ import API from '../../api/axios'
 import { catalogItems } from '../../data/apiCatalog'
 
 export default function Navbar() {
+  const { settings } = useSiteSettings()
   const [menuOpen, setMenuOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [suggestions, setSuggestions] = useState([])
@@ -14,11 +16,9 @@ export default function Navbar() {
   const [brands, setBrands] = useState([])
   const [searchOpen, setSearchOpen] = useState(false)
   const [activeSuggestion, setActiveSuggestion] = useState(-1)
-  const [settings, setSettings] = useState({})
   const { cartCount } = useCart()
   const location = useLocation(); const navigate = useNavigate()
   useEffect(() => {
-    API.get('/settings').then(({ data }) => setSettings(s => ({ ...s, ...(data.settings || {}) }))).catch(() => {})
     API.get('/categories').then(({ data }) => setCategories(catalogItems(data, 'categories') || [])).catch(() => {})
     API.get('/brands').then(({ data }) => setBrands(catalogItems(data, 'brands') || [])).catch(() => {})
   }, [])
@@ -54,7 +54,7 @@ export default function Navbar() {
   return <>
     <div className="softy-announcement">{settings.announcementText}</div>
     <header className="softy-header"><div className="softy-header-inner">
-      <Link className="softy-logo" to="/" aria-label="Softy home"><img src="/brand/softy-ecom-logo-v2.png" alt="Softy" /></Link>
+      <Link className="softy-logo" to="/" aria-label="Softy home"><img src={settings.logo || '/brand/softy-ecom-logo-v2.png'} alt="Softy" /></Link>
       <nav className="softy-nav" aria-label="Primary navigation">
         <div className="softy-nav-group">
           <Link className={location.pathname === '/shop' ? 'active' : ''} to="/shop">Shop</Link>

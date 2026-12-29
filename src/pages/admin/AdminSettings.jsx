@@ -1,4 +1,4 @@
-import { prepareImageUpload } from '../../utils/prepareImageUpload';
+import { useSiteSettings } from '../../context/SiteSettings';
 import { useState, useEffect } from 'react';
 import { adminAPI, useAdminAuth } from './AdminLayout';
 import toast from 'react-hot-toast';
@@ -77,6 +77,7 @@ export default function AdminSettings() {
     });
   };
 
+  const { updateBranding } = useSiteSettings();
   const handleSave = async () => {
     setSaving(true);
     try {
@@ -94,6 +95,7 @@ export default function AdminSettings() {
       delete cleanedSettings.promo;
       const response = await adminAPI.put('/admin/settings', cleanedSettings);
       setSettings(response.data.settings);
+      updateBranding(response.data.settings);
       toast.success('All settings saved successfully! Changes are now live on the storefront.');
     } catch (err) {
       toast.error(err.response?.data?.error || 'Failed to save settings.');
@@ -106,7 +108,8 @@ export default function AdminSettings() {
     setUploading(field);
     try {
       const fd = new FormData();
-      fd.append('file', await prepareImageUpload(file));
+      fd.append('file', file);
+      fd.append('uploadType', field);
       const res = await adminAPI.post('/upload', fd, { headers: { 'Content-Type': 'multipart/form-data' } });
       handleChange(field, res.data.url);
       toast.success('Image uploaded!');
@@ -124,7 +127,7 @@ export default function AdminSettings() {
     <div className="max-w-4xl">
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-xl font-bold">Site Settings</h1>
-        <button onClick={handleSave} disabled={saving} className="bg-oxblood text-white px-6 py-2.5 text-xs tracking-wider uppercase hover:bg-oxblood-dark transition-colors disabled:opacity-50 rounded">{saving ? 'Saving...' : 'Save Settings'}</button>
+        <button onClick={handleSave} disabled={saving || !!uploading} className="bg-oxblood text-white px-6 py-2.5 text-xs tracking-wider uppercase hover:bg-oxblood-dark transition-colors disabled:opacity-50 rounded">{saving ? 'Saving...' : 'Save Settings'}</button>
       </div>
 
       <InstructionBox
@@ -152,7 +155,7 @@ export default function AdminSettings() {
             {settings.logo && <img src={settings.logo} alt="Logo" className="h-16 mb-2 border rounded p-2" />}
             <label className="block bg-charcoal text-white px-4 py-2.5 text-xs tracking-wider uppercase cursor-pointer hover:bg-oxblood-dark transition-colors rounded text-center">
               {uploading === 'logo' ? 'Uploading...' : 'Upload Logo'}
-              <input type="file" accept="image/*" className="hidden" onChange={e => handleImageUpload('logo', e.target.files[0])} />
+              <input type="file" accept="image/png,image/jpeg,image/webp,image/gif,.ico" disabled={saving || !!uploading} className="hidden" onChange={e => handleImageUpload('logo', e.target.files[0])} />
             </label>
             <input value={settings.logo || ''} onChange={e => handleChange('logo', e.target.value)} placeholder="Or paste logo image URL: https://..." className="w-full mt-2 border border-line px-3 py-2 text-sm focus:border-oxblood focus:outline-none" />
           </div>
@@ -161,7 +164,7 @@ export default function AdminSettings() {
             {settings.favicon && <img src={settings.favicon} alt="Favicon" className="h-10 mb-2 border rounded p-2" />}
             <label className="block bg-charcoal text-white px-4 py-2.5 text-xs tracking-wider uppercase cursor-pointer hover:bg-oxblood-dark transition-colors rounded text-center">
               {uploading === 'favicon' ? 'Uploading...' : 'Upload Favicon'}
-              <input type="file" accept="image/*" className="hidden" onChange={e => handleImageUpload('favicon', e.target.files[0])} />
+              <input type="file" accept="image/png,image/jpeg,image/webp,image/gif,.ico" disabled={saving || !!uploading} className="hidden" onChange={e => handleImageUpload('favicon', e.target.files[0])} />
             </label>
             <input value={settings.favicon || ''} onChange={e => handleChange('favicon', e.target.value)} placeholder="Or paste favicon image URL: https://..." className="w-full mt-2 border border-line px-3 py-2 text-sm focus:border-oxblood focus:outline-none" />
           </div>
@@ -205,7 +208,7 @@ export default function AdminSettings() {
       </Section>
 
       <div className="sticky bottom-4 flex justify-end">
-        <button onClick={handleSave} disabled={saving} className="bg-oxblood text-white px-8 py-3 text-xs tracking-wider uppercase hover:bg-oxblood-dark transition-colors disabled:opacity-50 rounded shadow-lg">{saving ? 'Saving...' : 'Save All Settings'}</button>
+        <button onClick={handleSave} disabled={saving || !!uploading} className="bg-oxblood text-white px-8 py-3 text-xs tracking-wider uppercase hover:bg-oxblood-dark transition-colors disabled:opacity-50 rounded shadow-lg">{saving ? 'Saving...' : 'Save All Settings'}</button>
       </div>
     </div>
   );
