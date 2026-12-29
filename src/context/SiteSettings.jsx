@@ -1,5 +1,4 @@
 import { createContext, useContext, useEffect, useState } from 'react'
-import { Helmet } from 'react-helmet-async'
 import API from '../api/axios'
 
 const SiteSettings = createContext({})
@@ -7,6 +6,17 @@ export const useSiteSettings = () => useContext(SiteSettings)
 
 export function SiteSettingsProvider({ children }) {
   const [settings, setSettings] = useState({})
+  useEffect(() => {
+    const icon = document.getElementById('site-favicon')
+    if (!icon) return
+    const url = settings.favicon?.trim()
+    if (url && url !== '/favicon.svg') {
+      icon.href = url
+    } else {
+      icon.href = 'data:,'
+    }
+  }, [settings.favicon])
+
   useEffect(() => {
     let active = true
     const refresh = () => API.get('/settings').then(({ data }) => {
@@ -29,7 +39,6 @@ export function SiteSettingsProvider({ children }) {
   }
 
   return <SiteSettings.Provider value={{ settings, updateBranding }}>
-    <Helmet><link rel="icon" href={settings.favicon || '/favicon.svg'} /></Helmet>
     {children}
   </SiteSettings.Provider>
 }
