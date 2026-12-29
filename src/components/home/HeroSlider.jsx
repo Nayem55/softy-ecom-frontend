@@ -90,7 +90,7 @@ export default function HeroSlider({ banners, settings }) {
     <section
       ref={sliderRef}
       aria-label="Homepage banners"
-      className="relative overflow-hidden touch-pan-y"
+      className="softy-home-banner relative overflow-hidden touch-pan-y"
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}

@@ -73,6 +73,7 @@ body,button,input,textarea,select { font-family:"Manrope",Arial,sans-serif; }
 
 .softy-home { --home-section-gap:clamp(32px,4vw,56px); display:flex; flex-direction:column; gap:var(--home-section-gap); padding-bottom:var(--home-section-gap); }
 .softy-home > .softy-section { width:100%; margin-block:0; padding-block:0; }
+.softy-home > .softy-home-banner + section { margin-block-start:calc(-1 * var(--home-section-gap)); }
 .softy-needs-heading { display:flex; align-items:end; justify-content:space-between; gap:3rem; margin-bottom:2.5rem; }
 .softy-needs-heading h2 { margin:.55rem 0 0; }
 .softy-needs-intro { display:grid; gap:.9rem; max-width:390px; }
