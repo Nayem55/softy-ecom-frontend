@@ -2,6 +2,11 @@ const MAX_BYTES = 1024 * 1024;
 const FORMATS = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const ATTEMPTS = [[2048, 0.88], [2048, 0.75], [1600, 0.75], [1200, 0.7], [800, 0.65], [400, 0.6]];
 
+export function prepareBannerUpload(file) {
+  if (file.size > 12 * MAX_BYTES) throw new Error('Choose a banner up to 12 MB.');
+  return file;
+}
+
 export async function prepareImageUpload(file) {
   if (file.size <= MAX_BYTES) return file;
   if (file.type && !FORMATS.has(file.type)) {

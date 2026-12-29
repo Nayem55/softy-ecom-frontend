@@ -4,7 +4,7 @@ import toast from 'react-hot-toast';
 import { adminAPI } from './AdminLayout';
 import { LoadingSpinner } from '../../components/common/LoadingSpinner';
 import { HOME_SECTIONS, PROMO_DEFAULTS } from '../../data/homeSections';
-import { prepareImageUpload } from '../../utils/prepareImageUpload';
+import { prepareBannerUpload } from '../../utils/prepareImageUpload';
 
 const DEFAULT_HEADER_MENU = { enabled: true, label: 'Categories', showEmptyCategories: true };
 const DEFAULT_BRAND_MENU = { enabled: true, label: 'Brands' };
@@ -130,13 +130,13 @@ export default function AdminCustomize() {
     setUploadingPromo(true);
     try {
       const form = new FormData();
-      form.append('file', await prepareImageUpload(file));
+      form.append('file', prepareBannerUpload(file));
       form.append('uploadType', 'banner');
       const { data } = await adminAPI.post('/upload', form);
       if (!data.url && !data.imageUrl) throw new Error('Missing upload URL');
       setPromoImageDraft(data.url || data.imageUrl);
     } catch (err) {
-      toast.error(err.response?.data?.error || 'Failed to upload the promotion image.');
+      toast.error(err.response?.data?.error || err.message || 'Failed to upload the promotion image.');
     } finally {
       setUploadingPromo(false);
     }

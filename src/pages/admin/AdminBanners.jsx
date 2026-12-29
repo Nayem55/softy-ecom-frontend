@@ -1,4 +1,4 @@
-import { prepareImageUpload } from '../../utils/prepareImageUpload';
+import { prepareBannerUpload } from '../../utils/prepareImageUpload';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useAdminAuth, adminAPI } from './AdminLayout';
 import toast from 'react-hot-toast';
@@ -141,7 +141,7 @@ const BannerForm = ({ initial, onSubmit, onCancel, loading }) => {
 
   const uploadImage = async (file) => {
     const fd = new FormData();
-    fd.append('file', await prepareImageUpload(file));
+    fd.append('file', prepareBannerUpload(file));
     fd.append('uploadType', 'banner');
     const upRes = await adminAPI.post('/upload', fd, {
       headers: { 'Content-Type': 'multipart/form-data' },
@@ -183,7 +183,7 @@ const BannerForm = ({ initial, onSubmit, onCancel, loading }) => {
     <form onSubmit={handleSubmit}>
       <div style={styles.formGrid}>
         <div style={{ ...styles.sizeGuide, gridColumn: '1 / -1' }}>
-          <strong>Banner size guide:</strong> Desktop 1920 x 820 px. Mobile 1080 x 1440 px. Keep important text or faces near the center so cropping looks clean.
+          <strong>Banner size guide:</strong> Desktop 3840 x 1640 px recommended. Mobile 1080 x 1440 px. JPEG, PNG or WebP up to 12 MB. Keep important text or faces near the center so cropping looks clean.
         </div>
 
         {/* Desktop image */}
