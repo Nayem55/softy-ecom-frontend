@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import API from '../../api/axios'
 import ProductCard from '../../components/common/ProductCard'
 import SEO from '../../components/common/SEO'
-import { catalogItems } from '../../data/apiCatalog'
+import { catalogItems, loadAllProducts } from '../../data/apiCatalog'
 import { PRODUCT_SECTIONS } from '../../data/homeSections'
 
 export default function Shop() {
@@ -14,13 +14,9 @@ export default function Shop() {
     const controller = new AbortController()
     const loadPage = page => API.get(`/products?limit=100&page=${page}${flagQuery ? `&${flagQuery}` : ''}`, { signal: controller.signal })
     setStatus('loading')
-    loadPage(1).then(async ({ data }) => {
-      const pages = flagQuery ? Number(data.pages) || 1 : 1
-      const remaining = await Promise.all(Array.from({ length: pages - 1 }, (_, index) => loadPage(index + 2)))
-      const catalog = [data, ...remaining.map(response => response.data)].map(result => catalogItems(result, 'products'))
-      if (catalog.some(items => !items)) throw new Error('Invalid product response')
+    loadAllProducts(loadPage).then(items => {
       if (controller.signal.aborted) return
-      setProducts(catalog.flat())
+      setProducts(items)
       setStatus('ready')
     }).catch(() => { if (!controller.signal.aborted) setStatus('error') })
     return () => controller.abort()

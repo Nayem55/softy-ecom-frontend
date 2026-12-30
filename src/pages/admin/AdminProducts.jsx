@@ -1,5 +1,5 @@
 import { optimizedImageUrl } from '../../utils/imageUrl'
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useAdminAuth, adminAPI } from './AdminLayout';
 import PageHeader from '../../components/common/PageHeader';
@@ -26,7 +26,8 @@ const AdminProducts = () => {
   const [showBulkBar, setShowBulkBar] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState(null);
   const [bulkAction, setBulkAction] = useState('');
-  const productsPerPage = 12;
+  const productsPerPage = 20;
+  const latestRequest = useRef(0);
 
   const triggerSearch = useCallback(() => {
     setDebouncedSearchTerm(searchTerm.trim());
@@ -42,6 +43,7 @@ const AdminProducts = () => {
   }, []);
 
   const fetchProducts = async () => {
+    const request = ++latestRequest.current;
     try {
       setLoading(true);
       setError(null);
@@ -53,14 +55,20 @@ const AdminProducts = () => {
       if (filterCategory) params.append('category', filterCategory);
 
       const response = await adminAPI.get(`/admin/products?${params}`);
+      if (request !== latestRequest.current) return;
+      if (currentPage > response.data.totalPages) {
+        setCurrentPage(Math.max(1, response.data.totalPages));
+        return;
+      }
       setProducts(response.data.products || []);
       setTotalPages(response.data.totalPages || 1);
       setTotalProducts(response.data.totalProducts || 0);
     } catch (err) {
+      if (request !== latestRequest.current) return;
       console.error('Failed to fetch products:', err);
       setError(err.response?.data?.message || 'Failed to load products');
     } finally {
-      setLoading(false);
+      if (request === latestRequest.current) setLoading(false);
     }
   };
 
@@ -143,7 +151,7 @@ const AdminProducts = () => {
   const handleDelete = async (productId) => {
     try {
       await adminAPI.delete(`/admin/products/${productId}`);
-      setProducts((prev) => prev.filter((p) => p._id !== productId));
+      await fetchProducts();
       setSelectedProducts((prev) => prev.filter((id) => id !== productId));
       setDeleteConfirm(null);
       toast.success('Product deleted successfully');
@@ -175,7 +183,7 @@ const AdminProducts = () => {
           await adminAPI.post('/admin/products/bulk-delete', {
             ids: selectedProducts,
           });
-          setProducts((prev) => prev.filter((p) => !selectedProducts.includes(p._id)));
+          await fetchProducts();
           toast.success(`${selectedProducts.length} product${selectedProducts.length > 1 ? 's' : ''} deleted successfully`);
           break;
 
@@ -674,7 +682,7 @@ const AdminProducts = () => {
             {totalPages > 1 && (
               <div className="px-6 py-4 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-4">
                 <p className="text-sm text-gray-500">
-                  Page {currentPage} of {totalPages}
+                  Showing {(currentPage - 1) * productsPerPage + 1}–{(currentPage - 1) * productsPerPage + products.length} of {totalProducts} · Page {currentPage} of {totalPages}
                 </p>
                 <div className="flex items-center gap-2">
                   <button

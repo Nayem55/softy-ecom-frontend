@@ -1,3 +1,4 @@
+import { loadAllProducts } from '../../data/apiCatalog'
 import { optimizedImageUrl } from '../../utils/imageUrl'
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -80,13 +81,13 @@ export default function AdminBulkProducts() {
     setLoading(true);
     setError('');
     try {
-      const [prodRes, catRes, subRes, brandRes] = await Promise.all([
-        adminAPI.get('/admin/products?limit=500'),
+      const [items, catRes, subRes, brandRes] = await Promise.all([
+        loadAllProducts(page => adminAPI.get(`/admin/products?limit=100&page=${page}`)),
         adminAPI.get('/admin/categories'),
         adminAPI.get('/admin/subcategories'),
         adminAPI.get('/admin/brands'),
       ]);
-      setProducts((prodRes.data.products || []).map((product) => ({
+      setProducts(items.map((product) => ({
         ...product,
         category: getId(product.category) || '',
         subcategory: getId(product.subcategory) || '',
