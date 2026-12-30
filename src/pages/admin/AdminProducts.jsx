@@ -548,7 +548,7 @@ const AdminProducts = () => {
                             )}
                           </div>
                           <div className="min-w-0">
-                            <p className="font-medium text-gray-900 truncate max-w-[200px]">
+                            <p className="font-medium text-gray-900 min-w-[10rem] whitespace-normal [overflow-wrap:anywhere]">
                               {product.name}
                             </p>
                             <p className="text-xs text-gray-400 mt-0.5 lg:hidden">
