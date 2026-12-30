@@ -49,7 +49,7 @@ export default function Navbar() {
     if (event.key === 'Enter' && activeSuggestion >= 0) { event.preventDefault(); chooseSuggestion(resultItems[activeSuggestion]); }
   }
   const links = [['Best Sellers', '/shop?isBestSeller=true'], ['Blogs', '/blog'], ['About', '/about'], ['Contact', '/contact']]
-  const navCategories = categories.filter(category => category.isActive !== false).slice(0, 9)
+  const navCategories = categories.filter(category => category.isActive !== false)
   const navBrands = brands.filter(brand => brand.isActive !== false).slice(0, 9)
   return <>
     <div className="softy-announcement">{settings.announcementText}</div>
